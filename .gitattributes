@@ -1,0 +1,5 @@
+# Normalize line endings: LF in the repo on every platform. Shell scripts
+# must stay LF everywhere (including Windows working copies) so entrypoint.sh
+# runs in the Linux container.
+* text=auto
+*.sh text eol=lf
