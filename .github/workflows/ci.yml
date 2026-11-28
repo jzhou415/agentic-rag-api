@@ -26,11 +26,11 @@ jobs:
       - name: Docker build
         run: docker build -t agentic-rag-api .
 
-  # Eval gate: runs the golden set against the service. The secrets check
-  # lives on the step, not the job: GitHub does not allow the `secrets`
-  # context in a job-level `if` (it fails the whole workflow file as
-  # "Unrecognized named-value: 'secrets'"), so forks/PRs from outside
-  # contributors skip the eval step instead of failing on missing keys.
+  # Eval gate: runs the golden set against the service. GitHub rejects the
+  # `secrets` context in ANY `if` expression (job-level or step-level: the
+  # file fails validation as "Unrecognized named-value: 'secrets'"), so the
+  # gate lives inside the step instead: the step always runs, but exits 0
+  # with a skip message when the keys are not set as repo secrets.
   eval:
     runs-on: ubuntu-latest
     needs: test
@@ -44,8 +44,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Run eval (direct mode, no server needed)
-        if: ${{ secrets.OPENAI_API_KEY != '' && secrets.SERPER_API_KEY != '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-        run: python -m eval.run_eval --direct --min-pass-rate 0.7
+        run: |
+          if [ -z "$OPENAI_API_KEY" ] || [ -z "$SERPER_API_KEY" ]; then
+            echo "Eval secrets not set; skipping eval."
+            exit 0
+          fi
+          python -m eval.run_eval --direct --min-pass-rate 0.7
