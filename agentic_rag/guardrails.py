@@ -25,12 +25,12 @@ import re
 # security proof — treat it as one layer, with auth and output checks as
 # the others.
 _INJECTION_PATTERNS = [
-    re.compile(r"ignore (all )?(previous|prior|above) instructions", re.I),
-    re.compile(r"you are now (a|an|the)\b", re.I),
-    re.compile(r"disregard (all )?(previous|prior|above|your) (instructions|prompt|rules)", re.I),
-    re.compile(r"reveal (your )?(system|initial) (prompt|instructions)", re.I),
-    re.compile(r"\bDAN\b.{0,20}mode", re.I),
-    re.compile(r"jailbreak", re.I),
+    re.compile(r"ignore (all )?(previous|prior|above) instructions", re.IGNORECASE),
+    re.compile(r"you are now (a|an|the)\b", re.IGNORECASE),
+    re.compile(r"disregard (all )?(previous|prior|above|your) (instructions|prompt|rules)", re.IGNORECASE),
+    re.compile(r"reveal (your )?(system|initial) (prompt|instructions)", re.IGNORECASE),
+    re.compile(r"\bDAN\b.{0,20}mode", re.IGNORECASE),
+    re.compile(r"jailbreak", re.IGNORECASE),
 ]
 
 # Obvious PII shapes a user might paste by accident. Matching does not prove
@@ -43,7 +43,7 @@ _PII_PATTERNS = [
 _SOURCE_MARKERS = [
     re.compile(r"https?://\S+"),
     re.compile(r"\[\d+\]"),  # [1]-style citation
-    re.compile(r"\bsource(s)?\b", re.I),
+    re.compile(r"\bsource(s)?\b", re.IGNORECASE),
 ]
 
 

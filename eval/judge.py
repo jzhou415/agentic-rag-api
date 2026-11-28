@@ -88,7 +88,7 @@ def judge_answer(question: str, expected_facts: list[str], answer: str, client=N
             relevance=float(parsed.get("relevance", 0.0)),
             notes=str(parsed.get("notes", "")),
         )
-    except Exception as exc:  # judge failure is a result, not a crash
+    except Exception as exc:  # noqa: BLE001 -- judge failure is a result, not a crash
         return QuestionResult(
             question=question,
             id="",

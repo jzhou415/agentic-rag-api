@@ -17,7 +17,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -25,7 +25,10 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eval.judge import QuestionResult, aggregate, judge_answer  # noqa: E402
+from agentic_rag.telemetry import get_logger
+from eval.judge import QuestionResult, aggregate, judge_answer
+
+logger = get_logger(__name__)
 
 
 def load_golden(path: Path) -> list[dict]:
@@ -58,8 +61,8 @@ def build_direct_crew():  # type: ignore[no-untyped-def]
         candidate = Retriever(settings)
         if candidate.count > 0:
             retriever = candidate
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001 -- any corpus failure degrades to web-only
+        logger.warning(f"corpus unavailable, running web-only: {exc}")
     return build_crew(settings, retriever=retriever)
 
 
@@ -87,7 +90,7 @@ def main() -> int:
             answer = ask_direct(direct_crew, item["question"]) if args.direct else ask_http(
                 args.url, args.api_key, item["question"]
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- one bad question must not kill the eval run
             results.append(
                 QuestionResult(
                     id=qid, question=item["question"], answer="",
@@ -115,7 +118,7 @@ def main() -> int:
     ]
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out_path = out_dir / f"eval-{stamp}.json"
     out_path.write_text(json.dumps(summary, indent=2))
     print(f"\n{json.dumps({k: v for k, v in summary.items() if k != 'by_question'}, indent=2)}")

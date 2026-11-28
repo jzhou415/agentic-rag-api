@@ -67,7 +67,7 @@ class Settings:
     retrieval_use_bm25: bool = True
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         keys = _split_keys(os.environ.get("API_KEYS", ""))
         single = os.environ.get("API_KEY", "").strip()
         if single:

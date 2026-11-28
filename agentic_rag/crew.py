@@ -13,7 +13,7 @@ production:
 
 from __future__ import annotations
 
-from crewai import Agent, Crew, LLM, Task
+from crewai import LLM, Agent, Crew, Task
 from crewai_tools import SerperDevTool
 
 from .config import Settings

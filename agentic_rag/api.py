@@ -44,13 +44,13 @@ class AgenticRAGAPI(ls.LitAPI):
                 log_event(logger, "corpus_loaded", chunks=candidate.count)
             else:
                 logger.warning("corpus is empty — running web-only; ingest with `python ingest.py`")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- any corpus failure degrades to web-only
             logger.warning(f"corpus unavailable, running web-only: {exc}")
         self.crew = build_crew(self.settings, retriever=retriever)
 
     def decode_request(self, request, **kwargs):  # type: ignore[no-untyped-def]
         if not isinstance(request, dict):
-            raise ValueError("request body must be a JSON object with a 'query' field")
+            raise TypeError("request body must be a JSON object with a 'query' field")
         query = request.get("query")
         if not isinstance(query, str) or not query.strip():
             raise ValueError("request body must include a non-empty string 'query'")

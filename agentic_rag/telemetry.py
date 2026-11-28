@@ -16,7 +16,7 @@ import json
 import logging
 import time
 import uuid
-from typing import Any
+from typing import Any, Self
 
 
 class JsonFormatter(logging.Formatter):
@@ -82,7 +82,7 @@ class Timer:
         self.started = time.monotonic()
         self.elapsed_ms: float = 0.0
 
-    def __enter__(self) -> "Timer":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

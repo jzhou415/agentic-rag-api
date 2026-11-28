@@ -7,7 +7,7 @@ agent code: auth is a transport concern, the crew never sees credentials.
 from __future__ import annotations
 
 import hmac
-from typing import Mapping
+from collections.abc import Mapping
 
 HEADER_NAME = "x-api-key"
 
