@@ -1,0 +1,20 @@
+# Runtime dependencies (mirrors pyproject.toml; pin versions after the first
+# successful install with `pip freeze > requirements.txt`).
+crewai
+crewai-tools
+litserve>=0.2.19
+# LitServe 0.2.19 startup workaround (see pyproject.toml comment): `mcp` is
+# pulled in by crewai, and LitServe crashes at startup unless `fastmcp` is
+# also installed. Pins keep crewai's mcp<2 bound satisfied.
+mcp==1.30.0
+fastmcp==2.14.7
+python-dotenv
+httpx
+pyyaml
+openai
+starlette
+# Document RAG
+chromadb
+langchain-text-splitters
+pypdf
+rank-bm25

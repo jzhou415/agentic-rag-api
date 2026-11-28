@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-rag-api"
+version = "0.1.0"
+description = "Production-hardened Agentic RAG API (CrewAI + LitServe)"
+requires-python = ">=3.11"
+dependencies = [
+    "crewai",
+    "crewai-tools",
+    "litserve>=0.2.19",
+    # LitServe 0.2.19 startup workaround (verified 2026-11-27): LitServe builds
+    # its MCP connector whenever `mcp` is installed (crewai pulls it in), but
+    # its mcp module only defines MCPServer when `fastmcp` is installed, so a
+    # bare install crashes at startup with `NameError: name 'MCPServer' is not
+    # defined`. `fastmcp` only needs to be present; nothing here imports it.
+    # Pins keep the pair compatible with crewai (mcp<2) — fastmcp 4.x pulls
+    # mcp 2.x, which crewai rejects.
+    "mcp==1.30.0",
+    "fastmcp==2.14.7",
+    "python-dotenv",
+    "httpx",
+    "pyyaml",
+    "openai",
+    "starlette",
+    "chromadb",
+    "langchain-text-splitters",
+    "pypdf",
+    "rank-bm25",
+]
+
+[project.optional-dependencies]
+otel = [
+    "opentelemetry-api",
+    "opentelemetry-sdk",
+    "opentelemetry-exporter-otlp-proto-http",
+]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+include = ["agentic_rag*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

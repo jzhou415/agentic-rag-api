@@ -1,0 +1,70 @@
+# Golden set for the Agentic RAG API eval harness.
+#
+# The demo's crew answers by searching the live web, so golden answers are
+# stated as checkable FACTS, not exact strings — the judge scores each fact
+# as supported / not supported by the answer. Keep facts stable and
+# unambiguous; avoid anything time-sensitive (dates, prices, versions that
+# move). Add questions here as the service grows; the runner scores every
+# entry in this file.
+#
+# Fields per question:
+#   id:             stable identifier, used in reports
+#   question:       the query sent to the API
+#   expected_facts: facts the answer must support to be judged faithful
+#   domain:         free-form tag for slicing results
+
+- id: q001
+  question: "What is Qwen3?"
+  expected_facts:
+    - "Qwen3 is a family of large language models developed by Alibaba"
+    - "Qwen3 models are openly available / open-weight"
+  domain: models
+
+- id: q002
+  question: "What is CrewAI?"
+  expected_facts:
+    - "CrewAI is a framework for building multi-agent AI systems"
+    - "CrewAI organizes agents with roles, goals, and tasks"
+  domain: frameworks
+
+- id: q003
+  question: "What is retrieval-augmented generation (RAG)?"
+  expected_facts:
+    - "RAG retrieves relevant documents before generating an answer"
+    - "RAG grounds the model's output in external knowledge"
+  domain: concepts
+
+- id: q004
+  question: "What is LitServe?"
+  expected_facts:
+    - "LitServe is a serving framework from Lightning AI"
+    - "LitServe turns Python code into a production API server"
+  domain: frameworks
+
+- id: q005
+  question: "What is Serper?"
+  expected_facts:
+    - "Serper is a Google Search API service"
+    - "Serper returns search results as structured JSON"
+  domain: tools
+
+- id: q006
+  question: "What is the difference between RAG and fine-tuning?"
+  expected_facts:
+    - "RAG retrieves external knowledge at inference time without changing model weights"
+    - "Fine-tuning updates the model's weights on training data"
+  domain: concepts
+
+- id: q007
+  question: "What is Ollama?"
+  expected_facts:
+    - "Ollama runs large language models locally"
+    - "Ollama provides a local API for models like Llama and Qwen"
+  domain: tools
+
+- id: q008
+  question: "What is prompt injection?"
+  expected_facts:
+    - "Prompt injection is an attack that manipulates an LLM through crafted input"
+    - "Prompt injection can make a model ignore its instructions or leak information"
+  domain: security

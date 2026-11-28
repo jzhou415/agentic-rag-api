@@ -1,0 +1,29 @@
+# Corpus-grounded golden set.
+#
+# These questions are answered from the SAMPLE corpus (corpus/*.md) — run
+# `python ingest.py` first, then score with:
+#   python -m eval.run_eval --golden eval/golden_corpus.yaml --api-key $API_KEY
+# The default eval/golden.yaml is web-factual and needs no corpus.
+
+- id: c001
+  question: "How does the Researcher agent answer questions?"
+  expected_facts:
+    - "The Researcher searches the local document corpus first with search_corpus"
+    - "The Researcher also searches the web with Serper"
+  domain: corpus
+
+- id: c002
+  question: "What are the five production modules of this service?"
+  expected_facts:
+    - "Security is API-key authentication plus per-key rate limiting"
+    - "Evaluation is a golden question set with an LLM-as-judge harness"
+    - "Deployment is a Docker image with a health check and CI pipeline"
+  domain: corpus
+
+- id: c003
+  question: "How is the service deployed?"
+  expected_facts:
+    - "The service ships as a Docker image built from the Dockerfile"
+    - "LitServe exposes a health endpoint at GET /health"
+    - "The Chroma vector store is persisted through a volume at /app/data"
+  domain: corpus

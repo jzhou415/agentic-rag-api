@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      # Same variable both sides: .env PORT=8000 -> 8000:8000, else 7860:7860.
+      - "${PORT:-7860}:${PORT:-7860}"
+    env_file:
+      - .env
+    volumes:
+      # Persist the Chroma index across restarts; ingest writes here too.
+      - ./data:/app/data
+    restart: unless-stopped
+
+  # Optional: local model path. Start with `docker compose --profile local up`
+  # after pulling the model (`ollama pull qwen3`), and set USE_OLLAMA=1 in .env.
+  # ollama:
+  #   image: ollama/ollama
+  #   profiles: ["local"]
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #
+  # volumes:
+  #   ollama-data:

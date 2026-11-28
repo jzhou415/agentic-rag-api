@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic RAG API — Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; }
+  p.hint { color: #555; }
+  textarea, input[type=text] { width: 100%; box-sizing: border-box; padding: 0.6rem; font: inherit; border: 1px solid #ccc; border-radius: 6px; }
+  textarea { min-height: 4.5rem; }
+  button { margin-top: 0.75rem; padding: 0.6rem 1.2rem; font: inherit; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+  button:disabled { background: #93c5fd; cursor: wait; }
+  #answer { white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-top: 1rem; min-height: 3rem; }
+  #meta { color: #555; font-size: 0.85rem; margin-top: 0.5rem; white-space: pre-wrap; }
+  .error { color: #b91c1c; }
+  details { margin-top: 1rem; color: #555; font-size: 0.9rem; }
+  code { background: #f1f5f9; padding: 0 0.25rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>Agentic RAG API — live demo</h1>
+<p class="hint">Ask a question. The Researcher agent searches this project's document
+corpus first, then the web, and the Writer answers with cited sources.</p>
+
+<label for="q">Question</label>
+<textarea id="q" placeholder="What are the five production modules of this service?">What are the five production modules of this service?</textarea>
+
+<label for="key">API key (only if this deployment requires one)</label>
+<input type="text" id="key" placeholder="leave empty for the public demo" autocomplete="off">
+
+<br>
+<button id="ask">Ask</button>
+
+<div id="answer"></div>
+<div id="meta"></div>
+
+<details>
+  <summary>How this demo works</summary>
+  <p>This page calls <code>POST /predict</code> on the same server with
+  <code>{"query": "..."}</code>. The API is a CrewAI Researcher + Writer crew
+  served by LitServe, with a local Chroma document corpus (hybrid vector +
+  BM25 retrieval), API-key auth, guardrails, and structured logging. Full
+  source and setup: see the project README.</p>
+  <p>Try a corpus question ("How is the service deployed?") and a web question
+  ("What is Qwen3?") and compare the citations.</p>
+</details>
+
+<script>
+const askBtn = document.getElementById('ask');
+const answerEl = document.getElementById('answer');
+const metaEl = document.getElementById('meta');
+
+askBtn.addEventListener('click', async () => {
+  const query = document.getElementById('q').value.trim();
+  const apiKey = document.getElementById('key').value.trim();
+  if (!query) { answerEl.textContent = 'Type a question first.'; return; }
+  askBtn.disabled = true;
+  answerEl.textContent = 'Researching… (the crew searches the corpus, then the web)';
+  metaEl.textContent = '';
+  const started = performance.now();
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['X-API-Key'] = apiKey;
+    const resp = await fetch('/predict', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ query }),
+    });
+    const secs = ((performance.now() - started) / 1000).toFixed(1);
+    if (resp.status === 401) {
+      answerEl.innerHTML = '<span class="error">This deployment requires an API key — paste it above.</span>';
+    } else if (resp.status === 429) {
+      answerEl.innerHTML = '<span class="error">Rate limit reached — please wait a minute and retry.</span>';
+    } else if (!resp.ok) {
+      const text = await resp.text();
+      answerEl.innerHTML = '<span class="error">Error ' + resp.status + ': ' + text.slice(0, 300) + '</span>';
+    } else {
+      const data = await resp.json();
+      answerEl.textContent = data.output || '(empty response)';
+      const g = data.guardrails || {};
+      metaEl.textContent = 'Answered in ' + secs + 's'
+        + ((g.output_issues && g.output_issues.length) ? '\nGuardrail notes: ' + g.output_issues.join('; ') : '');
+    }
+  } catch (err) {
+    answerEl.innerHTML = '<span class="error">Request failed: ' + err.message + '</span>';
+  } finally {
+    askBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
