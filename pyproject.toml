@@ -10,6 +10,9 @@ requires-python = ">=3.11"
 dependencies = [
     "crewai",
     "crewai-tools",
+    # Tavily web search (replaces Serper): TavilySearchTool needs the
+    # tavily-python client package. Pinned to the version verified 2026-11-27.
+    "tavily-python==0.8.5",
     "litserve>=0.2.19",
     # LitServe 0.2.19 startup workaround (verified 2026-11-27): LitServe builds
     # its MCP connector whenever `mcp` is installed (crewai pulls it in), but

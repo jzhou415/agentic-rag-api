@@ -14,7 +14,7 @@ production:
 from __future__ import annotations
 
 from crewai import LLM, Agent, Crew, Task
-from crewai_tools import SerperDevTool
+from crewai_tools import TavilySearchTool
 
 from .config import Settings
 from .retrieval import Retriever
@@ -40,7 +40,7 @@ def build_crew(settings: Settings, retriever: Retriever | None = None) -> Crew:
     tools = []
     if retriever is not None:
         tools.append(make_corpus_tool(retriever))
-    tools.append(SerperDevTool())
+    tools.append(TavilySearchTool())
 
     researcher = Agent(
         role="Researcher",

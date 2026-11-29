@@ -28,7 +28,7 @@ class Settings:
     # setting anywhere the API should be private.
 
     # Upstream credentials for the demo's tools / models.
-    serper_api_key: str = ""
+    tavily_api_key: str = ""
     openai_api_key: str = ""
     auth_enabled: bool = True
 
@@ -74,7 +74,7 @@ class Settings:
             keys.add(single)
         return cls(
             api_keys=keys,
-            serper_api_key=os.environ.get("SERPER_API_KEY", ""),
+            tavily_api_key=os.environ.get("TAVILY_API_KEY", ""),
             openai_api_key=os.environ.get("OPENAI_API_KEY", ""),
             auth_enabled=os.environ.get("AUTH_ENABLED", "1").lower()
             not in ("0", "false", "no"),

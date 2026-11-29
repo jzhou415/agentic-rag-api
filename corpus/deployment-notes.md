@@ -14,4 +14,4 @@ volume mounted at /app/data so the indexed corpus survives restarts.
 
 The GitHub Actions workflow runs linting, unit tests, and a Docker build on
 every push to main. The evaluation gate runs only when the OPENAI_API_KEY
-and SERPER_API_KEY secrets are configured.
+and TAVILY_API_KEY secrets are configured.

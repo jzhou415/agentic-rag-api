@@ -1,6 +1,6 @@
 """CrewAI tool wrapping the corpus retriever.
 
-The Researcher agent gets this tool alongside Serper web search: it answers
+The Researcher agent gets this tool alongside Tavily web search: it answers
 from the user's own documents first, and falls back to the web when the
 corpus has nothing. The tool returns numbered, citable chunks — the Writer
 is instructed to cite them as [n], which is exactly what the output

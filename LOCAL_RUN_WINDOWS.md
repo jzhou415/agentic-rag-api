@@ -40,7 +40,7 @@ Fill in:
 | Variable | Value | Where to get it |
 |---|---|---|
 | `API_KEY` | any long random string you invent | this is the key *clients* must send |
-| `SERPER_API_KEY` | your Serper key | serper.dev (free tier exists) |
+| `TAVILY_API_KEY` | your Tavily key | tavily.com (free tier exists) |
 | `OPENAI_API_KEY` | your OpenAI key | platform.openai.com/api-keys |
 
 ## 4. Index the sample corpus

@@ -2,6 +2,10 @@
 # successful install with `pip freeze > requirements.txt`).
 crewai
 crewai-tools
+# Tavily web search (replaces Serper): crewai-tools' TavilySearchTool
+# needs the tavily-python client package. Pinned to the version verified
+# 2026-11-27 (0.8.5).
+tavily-python==0.8.5
 litserve>=0.2.19
 # LitServe 0.2.19 startup workaround (see pyproject.toml comment): `mcp` is
 # pulled in by crewai, and LitServe crashes at startup unless `fastmcp` is

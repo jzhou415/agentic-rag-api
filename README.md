@@ -27,7 +27,7 @@ evaluation, run by hand with `python server.py`.
 
 And despite the name, the demo had **no document RAG at all**: no ingestion,
 no chunking, no embeddings, no vector store. The Researcher only searched
-the web via Serper. This scaffold adds a real retrieval layer (below) — the
+the web via Tavily. This scaffold adds a real retrieval layer (below) — the
 crew now searches the user's own documents first and the web second.
 
 ## What production added
@@ -43,7 +43,7 @@ crew now searches the user's own documents first and the web second.
 ## Quickstart
 
 ```bash
-cp .env.example .env   # fill in API_KEY, SERPER_API_KEY, OPENAI_API_KEY
+cp .env.example .env   # fill in API_KEY, TAVILY_API_KEY, OPENAI_API_KEY
 pip install -r requirements.txt
 python server.py
 ```
@@ -80,7 +80,7 @@ Then set these in the Space → Settings → Variables and secrets:
 | Secret | Purpose |
 |---|---|
 | `OPENAI_API_KEY` | Model + embeddings (required — the crew and ingest need it) |
-| `SERPER_API_KEY` | Web search fallback (required for web questions) |
+| `TAVILY_API_KEY` | Web search fallback (required for web questions) |
 | `AUTH_ENABLED` = `0` | Public demo mode: no API key required, rate-limited per IP |
 | `RATE_LIMIT_PER_MINUTE` | Optional; default 30 |
 
@@ -148,7 +148,7 @@ Eval reports land in `eval/results/<timestamp>.json`. The pass threshold is
 Set `USE_OLLAMA=1` (and `OLLAMA_MODEL=ollama/qwen3`) with Ollama running, or
 use the commented-out `ollama` service in `docker-compose.yml`. The README's
 "100% private" claim only holds on this path — the default path calls hosted
-OpenAI + Serper.
+OpenAI + Tavily.
 
 ## Layout
 
