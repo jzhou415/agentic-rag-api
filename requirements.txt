@@ -6,12 +6,12 @@ crewai-tools
 # needs the tavily-python client package. Pinned to the version verified
 # 2026-11-27 (0.8.5).
 tavily-python==0.8.5
-litserve>=0.2.19
-# LitServe 0.2.19 startup workaround (see pyproject.toml comment): `mcp` is
-# pulled in by crewai, and LitServe crashes at startup unless `fastmcp` is
-# also installed. Pins keep crewai's mcp<2 bound satisfied.
-mcp==1.30.0
-fastmcp==2.14.7
+# Serving: FastAPI + uvicorn (replaces LitServe 2026-11-29). Plain `uvicorn`,
+# not `uvicorn[standard]` — the standard extra pulls in uvloop, which has no
+# Windows wheels and would break the Windows install. Pinned to the versions
+# verified 2026-11-29.
+fastapi==0.165.0
+uvicorn==0.54.0
 python-dotenv
 httpx
 pyyaml

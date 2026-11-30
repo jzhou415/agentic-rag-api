@@ -12,7 +12,7 @@ license: mit
 # Agentic RAG API — production-hardened
 
 A CrewAI research crew (Researcher + Writer agents) served as an HTTP API by
-LitServe — taken from a 95-line demo in
+FastAPI — taken from a 95-line demo in
 [patchy631/ai-engineering-hub](https://github.com/patchy631/ai-engineering-hub)
 (`deploy-agentic-rag`, MIT) and productionized across the five modules that
 separate a demo from a service: **security, guardrails, observability,
@@ -38,7 +38,7 @@ crew now searches the user's own documents first and the web second.
 | **Guardrails** | Input screen — empty/oversized queries, prompt-injection patterns, accidental PII (`guardrails.screen_input`); output check — empty/sourceless answers flagged (`guardrails.check_output`). Warn-only by default (`GUARDRAILS_ENFORCE=1` to block) |
 | **Observability** | One JSON log line per request (method, path, status, latency, request id), structured guardrail events, optional OpenTelemetry export (`OTEL_ENABLED=1` + `[otel]` extras) |
 | **Evaluation** | Golden set (`eval/golden.yaml`, 8 questions as checkable facts) + LLM-as-judge (faithfulness + relevance, `eval/judge.py`) + runner that writes a JSON report and exits non-zero below the pass threshold (`eval/run_eval.py`). CI runs it as a gate when secrets exist |
-| **Deployment** | `Dockerfile` (slim Python, healthcheck on LitServe's built-in `/health`), `docker-compose.yml`, GitHub Actions CI (lint → unit tests → docker build → eval gate) |
+| **Deployment** | `Dockerfile` (slim Python, healthcheck on `/health`), `docker-compose.yml`, GitHub Actions CI (lint → unit tests → docker build → eval gate) |
 
 ## Quickstart
 
@@ -157,7 +157,7 @@ server.py / client.py / ingest.py   entrypoints (serve / query / index)
 agentic_rag/
   config.py                  env-based settings (incl. RAG settings)
   crew.py                    the demo's two-agent crew, model pinned explicitly
-  api.py                     LitServe LitAPI: decode -> predict -> encode
+  api.py                     FastAPI app: POST /predict + GET /health
   auth.py / middleware.py    API-key auth + request logging (Starlette)
   ratelimit.py               per-key token bucket
   guardrails.py              input screening + output checks
@@ -180,8 +180,8 @@ Dockerfile / docker-compose.yml / .github/workflows/ci.yml
 
 ## Known TODOs (honest list)
 
-- LitServe surfaces `decode_request` errors as 5xx; a proper 400-mapping for
-  bad input is not wired yet.
+- Bad input used to surface as 5xx under LitServe; fixed 2026-11-29 by the
+  FastAPI swap (422 validation / 400 guardrail block).
 - Rate limiting is in-memory per process; multi-replica deployments need a
   shared store behind the same `allow(key)` interface.
 - The BM25 index is built from the store at server start; re-ingesting while

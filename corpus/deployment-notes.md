@@ -4,7 +4,7 @@ The service ships as a Docker image built from the Dockerfile in the
 project root. The image uses Python 3.12 slim, installs dependencies from
 requirements.txt, and runs server.py as a non-root user.
 
-LitServe exposes a health endpoint at GET /health. The Dockerfile defines a
+FastAPI exposes a health endpoint at GET /health. The Dockerfile defines a
 HEALTHCHECK against that endpoint so orchestrators only route traffic to
 ready workers.
 

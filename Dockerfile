@@ -1,8 +1,7 @@
 # Production image for the Agentic RAG API.
 # Also the Hugging Face Space image: Spaces route to port 7860, so the
-# server listens on $PORT (7860 here). LitServe exposes GET /health
-# (verified in litserve 0.2.19) — the HEALTHCHECK uses it so orchestrators
-# only route to ready workers.
+# server listens on $PORT (7860 here). FastAPI exposes GET /health — the
+# HEALTHCHECK uses it so orchestrators only route to ready workers.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

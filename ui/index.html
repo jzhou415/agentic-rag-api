@@ -40,7 +40,7 @@ corpus first, then the web, and the Writer answers with cited sources.</p>
   <summary>How this demo works</summary>
   <p>This page calls <code>POST /predict</code> on the same server with
   <code>{"query": "..."}</code>. The API is a CrewAI Researcher + Writer crew
-  served by LitServe, with a local Chroma document corpus (hybrid vector +
+  served by FastAPI, with a local Chroma document corpus (hybrid vector +
   BM25 retrieval), API-key auth, guardrails, and structured logging. Full
   source and setup: see the project README.</p>
   <p>Try a corpus question ("How is the service deployed?") and a web question

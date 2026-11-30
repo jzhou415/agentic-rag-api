@@ -1,4 +1,4 @@
-"""Production Agentic RAG API — CrewAI research crew served by LitServe,
+"""Production Agentic RAG API — CrewAI research crew served by FastAPI,
 hardened with auth, rate limiting, guardrails, structured observability,
 an LLM-as-judge eval harness, and container deployment."""
 

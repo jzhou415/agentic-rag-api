@@ -1,44 +1,81 @@
-"""LitServe API layer: decode -> predict -> encode.
+"""FastAPI app: POST /predict + GET /health.
 
-The demo's LitAPI is preserved (same three hooks, same crew kickoff) with
-production seams added:
+Replaces the LitServe LitAPI (decode -> predict -> encode) with the same
+contract, minus the framework:
 
-- `decode_request` validates the JSON body and runs the input guardrail
-  screen. When GUARDRAILS_ENFORCE=1 a failed screen raises before the crew
-  runs; otherwise issues are attached to the response as warnings. (LitServe
-  surfaces handler exceptions as errors — a 400-mapping is a known TODO;
-  see README.)
-- `predict` runs the crew and normalises CrewOutput to a plain string.
-- `encode_response` runs the output check and returns the answer plus
-  guardrail metadata, so clients and the eval harness can see what the
-  guardrails thought of every response.
+- The `lifespan` handler builds the retriever + crew once at startup. The
+  corpus is optional: a missing/empty index degrades to web-only, exactly
+  like before.
+- `POST /predict` validates the JSON body with a Pydantic model, runs the
+  input guardrail screen, kicks the crew off, and returns the answer plus
+  guardrail metadata — the same {"output", "guardrails"} shape the client
+  and the eval harness already read.
+- `GET /health` returns {"status": "ok"} for the Docker HEALTHCHECK.
+
+What FastAPI fixes over LitServe:
+- Bad input is a proper 422 (Pydantic validation) or 400 (guardrail block
+  when GUARDRAILS_ENFORCE=1), not a 5xx.
+- Automatic OpenAPI docs at /docs.
+- No LitServe, so the mcp/fastmcp startup-crash workaround is gone too.
+
+The endpoint is a plain `def`, not `async def`, so FastAPI runs the
+blocking crew.kickoff call in a threadpool. Per-request state stays in
+locals — nothing is kept on the app instance between requests.
 """
 
 from __future__ import annotations
 
-import litserve as ls
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, StrictStr, field_validator
 
 from . import guardrails
 from .config import Settings
 from .crew import build_crew
+from .middleware import AuthMiddleware, DemoPageMiddleware, RequestLoggingMiddleware
+from .ratelimit import RateLimiter
 from .retrieval import Retriever
 from .telemetry import get_logger, log_event
 
 logger = get_logger(__name__)
 
 
-class AgenticRAGAPI(ls.LitAPI):
-    def __init__(self, settings: Settings) -> None:
-        super().__init__()
-        self.settings = settings
-        self.crew = None
+class PredictRequest(BaseModel):
+    """POST /predict body. Strict: the query must be a string, and after
+    stripping whitespace it must not be empty."""
 
-    def setup(self, device):  # type: ignore[no-untyped-def]
-        # The corpus is optional: a missing/empty index must never prevent
-        # startup. The crew then runs web-only, exactly like the demo.
+    query: StrictStr
+
+    @field_validator("query")
+    @classmethod
+    def _strip_and_require(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("query must be a non-empty string")
+        return value
+
+
+class GuardrailReport(BaseModel):
+    input_issues: list[str]
+    output_issues: list[str]
+    enforced: bool
+
+
+class PredictResponse(BaseModel):
+    output: str
+    guardrails: GuardrailReport
+
+
+def create_app(settings: Settings) -> FastAPI:
+    """Build the FastAPI app. The crew is built once, at startup."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         retriever = None
         try:
-            candidate = Retriever(self.settings)
+            candidate = Retriever(settings)
             if candidate.count > 0:
                 retriever = candidate
                 log_event(logger, "corpus_loaded", chunks=candidate.count)
@@ -46,41 +83,49 @@ class AgenticRAGAPI(ls.LitAPI):
                 logger.warning("corpus is empty — running web-only; ingest with `python ingest.py`")
         except Exception as exc:  # noqa: BLE001 -- any corpus failure degrades to web-only
             logger.warning(f"corpus unavailable, running web-only: {exc}")
-        self.crew = build_crew(self.settings, retriever=retriever)
+        app.state.crew = build_crew(settings, retriever=retriever)
+        yield
 
-    def decode_request(self, request, **kwargs):  # type: ignore[no-untyped-def]
-        if not isinstance(request, dict):
-            raise TypeError("request body must be a JSON object with a 'query' field")
-        query = request.get("query")
-        if not isinstance(query, str) or not query.strip():
-            raise ValueError("request body must include a non-empty string 'query'")
-        query = query.strip()
+    app = FastAPI(title="Agentic RAG API", lifespan=lifespan)
 
-        # Input issues travel with the request payload, not on `self`:
-        # LitServe may interleave requests in one worker, so per-request
-        # state on the instance would leak between concurrent calls.
-        input_issues = guardrails.screen_input(query, self.settings.max_query_chars)
-        if input_issues and self.settings.guardrails_enforce:
-            raise ValueError(f"guardrail: blocked input: {'; '.join(input_issues)}")
+    # First added runs first (outermost): logging wraps auth, so denied
+    # requests are logged too.
+    app.add_middleware(RequestLoggingMiddleware)
+    app.add_middleware(
+        AuthMiddleware,
+        valid_keys=settings.api_keys,
+        limiter=RateLimiter(per_minute=settings.rate_limit_per_minute),
+        auth_enabled=settings.auth_enabled,
+    )
+    app.add_middleware(DemoPageMiddleware)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.post("/predict", response_model=PredictResponse)
+    def predict(request: PredictRequest) -> PredictResponse:
+        query = request.query
+        input_issues = guardrails.screen_input(query, settings.max_query_chars)
+        if input_issues and settings.guardrails_enforce:
+            raise HTTPException(
+                status_code=400,
+                detail=f"guardrail: blocked input: {'; '.join(input_issues)}",
+            )
         if input_issues:
             log_event(logger, "guardrail_input_warn", issues=input_issues)
-        return {"query": query, "input_issues": input_issues}
-
-    def predict(self, payload, **kwargs):  # type: ignore[no-untyped-def]
-        result = self.crew.kickoff(inputs={"query": payload["query"]})
+        result = app.state.crew.kickoff(inputs={"query": query})
         text = getattr(result, "raw", None) or str(result)
-        return {"query": payload["query"], "text": text, "input_issues": payload["input_issues"]}
-
-    def encode_response(self, output, **kwargs):  # type: ignore[no-untyped-def]
-        text = output["text"]
         issues = guardrails.check_output(text)
         if issues:
             log_event(logger, "guardrail_output_warn", issues=issues)
-        return {
-            "output": text,
-            "guardrails": {
-                "input_issues": output["input_issues"],
-                "output_issues": issues,
-                "enforced": self.settings.guardrails_enforce,
-            },
-        }
+        return PredictResponse(
+            output=text,
+            guardrails=GuardrailReport(
+                input_issues=input_issues,
+                output_issues=issues,
+                enforced=settings.guardrails_enforce,
+            ),
+        )
+
+    return app

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentic-rag-api"
 version = "0.1.0"
-description = "Production-hardened Agentic RAG API (CrewAI + LitServe)"
+description = "Production-hardened Agentic RAG API (CrewAI + FastAPI)"
 requires-python = ">=3.11"
 dependencies = [
     "crewai",
@@ -13,16 +13,12 @@ dependencies = [
     # Tavily web search (replaces Serper): TavilySearchTool needs the
     # tavily-python client package. Pinned to the version verified 2026-11-27.
     "tavily-python==0.8.5",
-    "litserve>=0.2.19",
-    # LitServe 0.2.19 startup workaround (verified 2026-11-27): LitServe builds
-    # its MCP connector whenever `mcp` is installed (crewai pulls it in), but
-    # its mcp module only defines MCPServer when `fastmcp` is installed, so a
-    # bare install crashes at startup with `NameError: name 'MCPServer' is not
-    # defined`. `fastmcp` only needs to be present; nothing here imports it.
-    # Pins keep the pair compatible with crewai (mcp<2) — fastmcp 4.x pulls
-    # mcp 2.x, which crewai rejects.
-    "mcp==1.30.0",
-    "fastmcp==2.14.7",
+    # Serving: FastAPI + uvicorn (replaces LitServe 2026-11-29). Plain
+    # `uvicorn`, not `uvicorn[standard]` — the standard extra pulls in
+    # uvloop, which has no Windows wheels. Removing LitServe also removes
+    # the old mcp/fastmcp startup-crash workaround pins.
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
     "python-dotenv",
     "httpx",
     "pyyaml",

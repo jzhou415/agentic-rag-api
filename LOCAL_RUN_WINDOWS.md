@@ -4,19 +4,25 @@ All commands in PowerShell, from the project folder.
 
 ## 1. Prerequisites
 
-- Python 3.11 or newer (`python --version`). Get it from python.org and
-  tick "Add Python to PATH" during install.
+- Python 3.12 (`py -3.12 --version`). Get it from python.org and
+  tick "Add Python to PATH" during install. **Do not use 3.13 or newer
+  for this project:** LangChain caps numpy at <2, and numpy 1.26.4 has no
+  prebuilt wheel for 3.13+, so pip tries to build numpy from source and
+  fails with a Meson error unless a C compiler is installed. CI and the
+  smoke test both run on 3.12.
 
 ## 2. Install dependencies
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
 Notes:
 
+- If you already created `.venv` with a newer Python, delete it first:
+  `rmdir /s .venv` (from the project folder), then run the commands above.
 - Use `python -m pip`, **not** bare `pip`: on this machine Device Guard
   blocks `pip.exe`, and `python -m pip` goes around it.
 - If `Activate.ps1` is blocked by the execution policy, run this first

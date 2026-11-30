@@ -1,0 +1,235 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Python Debugger: Parse PDF",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.parse",
+            "args": ["--pdf", "${workspaceFolder}/corpora/ESPP-statement.pdf", "--out", "${workspaceFolder}/data1/golden_set/parsed"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "Generate dev test questions",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.question_gen",
+            "args": ["--pages", "${workspaceFolder}/data/parsed/postgresql-18-manual/pages_dev.jsonl", "--out", "${workspaceFolder}/data/golden_set/draft_question_dev.yaml", "--n", "20", "--seed", "102"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "Generate dev multi-hop test questions",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.question_gen",
+            "args": ["--pages", "${workspaceFolder}/data/parsed/postgresql-18-manual/pages_dev.jsonl", "--out", "${workspaceFolder}/data/golden_set/draft_multihop_question_dev.yaml", "--query-type","multi_hop", "--n", "4", "--seed", "100"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "Generate held-out test questions",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.question_gen",
+            "args": ["--pages", "${workspaceFolder}/data/parsed/postgresql-18-manual/pages_heldout.jsonl", "--out", "${workspaceFolder}/data/golden_set/draft_question_held_out.yaml", "--n", "50", "--seed", "200"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "Generate multi-hop held-out test questions",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.question_gen",
+            "args": ["--pages", "${workspaceFolder}/data/parsed/postgresql-18-manual/pages_heldout.jsonl", "--out", "${workspaceFolder}/data/golden_set/draft_multihop_question_held_out.yaml", "--query-type","multi_hop", "--n", "10", "--seed", "101"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+         {
+            "name": "Chunking parsed data",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.chunk",
+            "args": ["--pages", "${workspaceFolder}/data/parsed/postgresql-18-manual/pages.jsonl", "--out", "${workspaceFolder}/data/chunked/chunks.jsonl"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+         {
+            "name": "auto_map for dev set",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.auto_map",
+            "args": ["--questions", "${workspaceFolder}/data/golden_set/draft_question_dev.yaml", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--chunk-manifest", "${workspaceFolder}/data/chunked/chunk_manifest.yaml", "--split", "dev", "--out", "${workspaceFolder}/data/golden_set/golden_question_dev.yaml"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+         {
+            "name": "auto_map for held-out set",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.auto_map",
+            "args": ["--questions", "${workspaceFolder}/data/golden_set/draft_question_held_out.yaml", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--chunk-manifest", "${workspaceFolder}/data/chunked/chunk_manifest.yaml", "--split", "heldout", "--out", "${workspaceFolder}/data/golden_set/golden_question_held_out.yaml"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "validate golden dev set",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.validate_golden",
+            "args": ["--golden", "${workspaceFolder}/data/golden_set/golden_question_dev.yaml", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--chunk-manifest", "${workspaceFolder}/data/chunked/chunk_manifest.yaml"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "validate golden held-out set",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.validate_golden",
+            "args": ["--golden", "${workspaceFolder}/data/golden_set/golden_question_held_out.yaml", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--chunk-manifest", "${workspaceFolder}/data/chunked/chunk_manifest.yaml"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "index dense",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.index_dense",
+            "args": ["--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--chunk-manifest", "${workspaceFolder}/data/chunked/chunk_manifest.yaml", "--out-dir", "${workspaceFolder}/data/indexes"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        
+        {
+            "name": "index bm25",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.index_bm25",
+            "args": ["--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--chunk-manifest", "${workspaceFolder}/data/chunked/chunk_manifest.yaml", "--out-dir", "${workspaceFolder}/data/indexes"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "retrieval",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.retrieve",
+            "args": ["--indexes", "${workspaceFolder}/data/indexes", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--rung", "hybrid", "--query", "What is the term used to designate non-printing control characters inprompts?", "--out", "${workspaceFolder}/data/output/hybrid_results.json"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "rerank",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.rerank",
+            "args": ["--from-run", "${workspaceFolder}/data/output/hybrid_results.json", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl", "--reranker", "cross-encoder"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "eval_runner_dev",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.eval_runner",
+            "args": ["--golden-set", "${workspaceFolder}/data/golden_set/golden_question_dev.yaml", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl",  "--indexes", "${workspaceFolder}/data/indexes", "--out", "${workspaceFolder}/data/output/eval_results_dev.json"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "eval_runner_heldout",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.eval_runner",
+            "args": ["--golden-set", "${workspaceFolder}/data/golden_set/golden_question_held_out.yaml", "--manifest", "${workspaceFolder}/data/chunked/chunks.jsonl",  "--indexes", "${workspaceFolder}/data/indexes", "--out", "${workspaceFolder}/data/output/eval_results_heldout.json"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "agent_eval probe",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "agent_eval.eval_agent",
+            "args": ["--pdf", "${workspaceFolder}/agent_eval/OWASP-ASVS-4.0.3-en.pdf", "--adapter", "platform", "--platform-indexes", "${workspaceFolder}/data1/indexes", "--platform-manifest", "${workspaceFolder}/data1/golden_set/manifest.jsonl", "--probe"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "ingest docs",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "ingest",
+            "args": ["--reset"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "client query",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "client",
+            "args": ["--api-key", "Sy1AiE45_Rn15kHO2ZDjoEB5tF6ulHOkfQkFyakgZ7Y", "--query", "What are the five production modules of this service?"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        },
+
+        {
+            "name": "Python Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "subProcess": false,
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env"
+        }       
+    ],
+    "inputs": [
+        {
+            "id": "parsePdfPath",
+            "type": "promptString",
+            "description": "PDF path (absolute or relative to the workspace)",
+            "default": "corpora/"
+        }
+    ]
+}

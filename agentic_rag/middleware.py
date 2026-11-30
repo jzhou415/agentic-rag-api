@@ -1,8 +1,8 @@
-"""HTTP middleware for the LitServe server.
+"""HTTP middleware for the FastAPI server.
 
-LitServer (verified against litserve 0.2.19) accepts Starlette-style
-middleware as `middlewares=[(MiddlewareClass, kwargs)]`. Three are wired in
-server.py:
+FastAPI is Starlette under the hood, so the middlewares are plain Starlette
+BaseHTTPMiddleware subclasses, added in server.py with app.add_middleware
+(first added runs first). Three are wired in:
 
 - `RequestLoggingMiddleware`: assigns a request id, logs one JSON line per
   request (method, path, status, latency_ms), and echoes the id back in the
@@ -17,7 +17,7 @@ server.py:
   is missing it passes through silently.
 
 All are plain Starlette BaseHTTPMiddleware subclasses, so they can be
-tested with any ASGI test client and reused if the serving layer changes.
+tested with any ASGI test client.
 """
 
 from __future__ import annotations
@@ -34,8 +34,9 @@ from .telemetry import Timer, get_logger, log_event, new_request_id
 
 logger = get_logger(__name__)
 
-# LitServe's own endpoints + the demo page — never gated by auth.
-_PUBLIC_PATHS = {"/health", "/info", "/", "/demo"}
+# Public paths — never gated by auth: the health check, the demo page,
+# and FastAPI's own OpenAPI docs.
+_PUBLIC_PATHS = {"/health", "/", "/demo", "/docs", "/redoc", "/openapi.json"}
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
