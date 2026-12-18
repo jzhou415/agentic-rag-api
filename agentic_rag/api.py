@@ -38,6 +38,7 @@ from .middleware import AuthMiddleware, DemoPageMiddleware, RequestLoggingMiddle
 from .ratelimit import RateLimiter
 from .retrieval import Retriever
 from .telemetry import get_logger, log_event
+from .workflow import build_workflow, run_workflow
 
 logger = get_logger(__name__)
 
@@ -63,9 +64,26 @@ class GuardrailReport(BaseModel):
     enforced: bool
 
 
+class ResponseMeta(BaseModel):
+    """How the answer was produced. Additive: older clients ignore it.
+
+    Crew mode reports mode="crew" with no grades. CRAG mode reports the
+    route taken, which evidence source grounded the answer (kb | web |
+    direct | none for abstain), the evidence grades, and retry count.
+    """
+
+    mode: str
+    route: str | None = None
+    evidence_source: str | None = None
+    kb_grade: str | None = None
+    web_grade: str | None = None
+    retries: int = 0
+
+
 class PredictResponse(BaseModel):
     output: str
     guardrails: GuardrailReport
+    meta: ResponseMeta
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -83,7 +101,14 @@ def create_app(settings: Settings) -> FastAPI:
                 logger.warning("corpus is empty — running web-only; ingest with `python ingest.py`")
         except Exception as exc:  # noqa: BLE001 -- any corpus failure degrades to web-only
             logger.warning(f"corpus unavailable, running web-only: {exc}")
-        app.state.crew = build_crew(settings, retriever=retriever)
+        app.state.crew = None
+        app.state.workflow = None
+        if settings.workflow_mode == "crag":
+            app.state.workflow = build_workflow(settings, retriever=retriever)
+            log_event(logger, "workflow_mode", mode="crag")
+        else:
+            app.state.crew = build_crew(settings, retriever=retriever)
+            log_event(logger, "workflow_mode", mode="crew")
         yield
 
     app = FastAPI(title="Agentic RAG API", lifespan=lifespan)
@@ -114,9 +139,29 @@ def create_app(settings: Settings) -> FastAPI:
             )
         if input_issues:
             log_event(logger, "guardrail_input_warn", issues=input_issues)
-        result = app.state.crew.kickoff(inputs={"query": query})
-        text = getattr(result, "raw", None) or str(result)
-        issues = guardrails.check_output(text)
+
+        if settings.workflow_mode == "crag":
+            result = run_workflow(app.state.workflow, query)
+            text = result.answer
+            meta = ResponseMeta(
+                mode="crag",
+                route=result.route,
+                evidence_source=result.evidence_source,
+                kb_grade=result.kb_grade,
+                web_grade=result.web_grade,
+                retries=result.retries,
+            )
+            # The citation smoke check applies to evidence-grounded
+            # answers. Direct answers and abstentions cite nothing by
+            # design; meta.evidence_source records why.
+            check = result.evidence_source in ("kb", "web")
+        else:
+            crew_result = app.state.crew.kickoff(inputs={"query": query})
+            text = getattr(crew_result, "raw", None) or str(crew_result)
+            meta = ResponseMeta(mode="crew")
+            check = True
+
+        issues = guardrails.check_output(text) if check else []
         if issues:
             log_event(logger, "guardrail_output_warn", issues=issues)
         return PredictResponse(
@@ -126,6 +171,7 @@ def create_app(settings: Settings) -> FastAPI:
                 output_issues=issues,
                 enforced=settings.guardrails_enforce,
             ),
+            meta=meta,
         )
 
     return app

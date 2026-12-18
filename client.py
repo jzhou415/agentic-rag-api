@@ -47,6 +47,10 @@ def main() -> int:
 
     data = resp.json()
     print(data.get("output", ""))
+    meta = data.get("meta") or {}
+    if meta:
+        print("\n--- workflow ---", file=sys.stderr)
+        print(json.dumps(meta, indent=2), file=sys.stderr)
     guardrails = data.get("guardrails") or {}
     if guardrails.get("input_issues") or guardrails.get("output_issues"):
         print("\n--- guardrails ---", file=sys.stderr)

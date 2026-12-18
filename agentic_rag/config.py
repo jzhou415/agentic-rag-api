@@ -65,6 +65,24 @@ class Settings:
     chunk_overlap: int = 200
     retrieval_top_k: int = 5
     retrieval_use_bm25: bool = True
+    # Relevance gate (see retrieval.py): drop chunks whose cosine
+    # similarity AND BM25 score both miss their floors. 0.0 disables that
+    # signal; both at 0.0 = gate off (pre-gate behaviour). Calibrate from
+    # the golden set before enabling — do not copy folklore thresholds.
+    retrieval_min_similarity: float = 0.0
+    retrieval_min_bm25: float = 0.0
+
+    # Orchestration mode. "crew" = the original CrewAI Researcher+Writer
+    # crew (LLM-directed tool choice). "crag" = the LangGraph corrective
+    # workflow (route -> retrieve -> grade evidence -> web fallback ->
+    # rewrite/retry -> abstain), where code owns the graph and the LLM
+    # only makes the judgments inside nodes. Default stays "crew" until
+    # the eval A/B (eval/run_eval.py --direct honours this setting)
+    # supports flipping it; CrewAI is removed in that flip.
+    workflow_mode: str = "crew"
+    # Rewrite-and-retry rounds in crag mode when both KB and web evidence
+    # grade WEAK. 1 = two attempts total.
+    workflow_max_retries: int = 1
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -98,4 +116,10 @@ class Settings:
             retrieval_top_k=int(os.environ.get("RETRIEVAL_TOP_K", "5")),
             retrieval_use_bm25=os.environ.get("RETRIEVAL_USE_BM25", "1").lower()
             not in ("0", "false", "no"),
+            retrieval_min_similarity=float(
+                os.environ.get("RETRIEVAL_MIN_SIMILARITY", "0.0")
+            ),
+            retrieval_min_bm25=float(os.environ.get("RETRIEVAL_MIN_BM25", "0.0")),
+            workflow_mode=os.environ.get("WORKFLOW_MODE", "crew").strip().lower(),
+            workflow_max_retries=int(os.environ.get("WORKFLOW_MAX_RETRIES", "1")),
         )

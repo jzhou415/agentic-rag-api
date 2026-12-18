@@ -29,8 +29,12 @@ class RetrievedChunk:
     text: str
     source: str
     page: int
-    score: float
+    score: float  # RRF rank score — ordering only, NOT a relevance measure
     via: str  # "vector", "bm25", or "both"
+    # Raw relevance signals, preserved for the relevance gate and for
+    # observability. None when that signal did not produce the chunk.
+    vector_similarity: float | None = None  # cosine similarity, 1 - distance
+    bm25_score: float | None = None
 
 
 def rrf_fuse(ranked_lists: list[list[str]], k: int = _RRF_K) -> list[tuple[str, float]]:
@@ -84,11 +88,20 @@ class Retriever:
         rankings: list[list[str]] = [[h["id"] for h in vector_hits]]
         by_id = {h["id"]: h for h in vector_hits}
         via: dict[str, str] = {h["id"]: "vector" for h in vector_hits}
+        similarity: dict[str, float] = {
+            h["id"]: 1.0 - h["distance"]
+            for h in vector_hits
+            if h.get("distance") is not None
+        }
+        bm25_raw: dict[str, float] = {}
 
         if self._bm25 is not None and self._bm25_chunks:
             scores = self._bm25.get_scores(_TOKEN_RE.findall(query.lower()))
             ranked_idx = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
             bm25_ids = [self._bm25_chunks[i]["id"] for i in ranked_idx if scores[i] > 0]
+            bm25_raw = {
+                self._bm25_chunks[i]["id"]: float(scores[i]) for i in ranked_idx
+            }
             rankings.append(bm25_ids)
             for chunk_id in bm25_ids:
                 via[chunk_id] = "both" if chunk_id in via else "bm25"
@@ -97,7 +110,7 @@ class Retriever:
                     by_id[chunk_id] = match
 
         fused = rrf_fuse(rankings)[:k]
-        return [
+        chunks = [
             RetrievedChunk(
                 id=chunk_id,
                 text=by_id[chunk_id]["text"],
@@ -105,6 +118,38 @@ class Retriever:
                 page=by_id[chunk_id]["page"],
                 score=round(score, 4),
                 via=via.get(chunk_id, "vector"),
+                vector_similarity=similarity.get(chunk_id),
+                bm25_score=bm25_raw.get(chunk_id),
             )
             for chunk_id, score in fused
         ]
+        return self._apply_relevance_gate(chunks)
+
+    def _apply_relevance_gate(
+        self, chunks: list[RetrievedChunk]
+    ) -> list[RetrievedChunk]:
+        """Drop chunks failing every enabled relevance floor.
+
+        The RRF `score` cannot be thresholded (it depends only on rank),
+        so the gate uses the raw signals. A signal only rescues a chunk
+        when its floor is enabled (> 0); both floors at 0 = gate off.
+        """
+        min_sim = self.settings.retrieval_min_similarity
+        min_bm25 = self.settings.retrieval_min_bm25
+        if min_sim <= 0 and min_bm25 <= 0:
+            return chunks
+
+        def keep(chunk: RetrievedChunk) -> bool:
+            if (
+                min_sim > 0
+                and chunk.vector_similarity is not None
+                and chunk.vector_similarity >= min_sim
+            ):
+                return True
+            return (
+                min_bm25 > 0
+                and chunk.bm25_score is not None
+                and chunk.bm25_score >= min_bm25
+            )
+
+        return [chunk for chunk in chunks if keep(chunk)]

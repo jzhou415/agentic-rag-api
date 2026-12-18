@@ -2,6 +2,12 @@
 # successful install with `pip freeze > requirements.txt`).
 crewai
 crewai-tools
+# LangGraph CRAG workflow (WORKFLOW_MODE=crag, added 2026-12-16): code-owned
+# graph with conditional edges replacing the CrewAI crew's LLM-directed tool
+# choice. CrewAI stays for the legacy mode until the eval A/B flips the
+# default, then it is removed. Pinned to versions verified 2026-12-16.
+langgraph==1.3.4
+langchain-openai==1.8.10
 # Tavily web search (replaces Serper): crewai-tools' TavilySearchTool
 # needs the tavily-python client package. Pinned to the version verified
 # 2026-11-27 (0.8.5).

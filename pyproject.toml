@@ -5,11 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentic-rag-api"
 version = "0.1.0"
-description = "Production-hardened Agentic RAG API (CrewAI + FastAPI)"
+description = "Production-hardened Agentic RAG API (FastAPI; LangGraph CRAG workflow / CrewAI crew)"
 requires-python = ">=3.11"
 dependencies = [
     "crewai",
     "crewai-tools",
+    # LangGraph CRAG workflow (WORKFLOW_MODE=crag, added 2026-12-16):
+    # code-owned graph with conditional edges replacing the CrewAI crew's
+    # LLM-directed tool choice. CrewAI stays for the legacy mode until
+    # the eval A/B flips the default, then it is removed.
+    "langgraph==1.3.4",
+    "langchain-openai==1.8.10",
     # Tavily web search (replaces Serper): TavilySearchTool needs the
     # tavily-python client package. Pinned to the version verified 2026-11-27.
     "tavily-python==0.8.5",

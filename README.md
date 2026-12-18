@@ -131,13 +131,50 @@ python -m eval.run_eval --golden eval/golden_corpus.yaml --api-key $API_KEY
 
 Chroma persists under `data/` (git-ignored, compose-mounted as a volume).
 
+## CRAG workflow mode (LangGraph)
+
+`WORKFLOW_MODE=crag` swaps the CrewAI crew's LLM-directed tool choice for a
+code-owned LangGraph graph — corrective RAG with conditional edges:
+
+```
+route ── direct ──> answer            (greetings/small talk, no retrieval)
+  │
+  kb ──> retrieve ──> grade KB evidence ── GOOD ──> generate from KB
+                            │
+                           WEAK ──> Tavily search ──> grade web evidence
+                                                            │        │
+                                                          GOOD      WEAK
+                                                            │        │
+                                                    generate web   rewrite query
+                                                                     + retry loop
+                                                                     (bounded), then
+                                                                     abstain honestly
+```
+
+The LLM still makes every judgment (routing, evidence grading, rewriting,
+generation); the graph decides when each judgment happens and what each
+verdict triggers. Evidence grading is set-level LLM-as-judge; a retry
+re-runs the full loop with the rewritten query; when retries run out the
+API abstains instead of generating from evidence already graded weak.
+Responses carry a `meta` block (`route`, `evidence_source`, grades,
+retries) so every answer says how it was produced, and each node logs a
+structured event.
+
+Default remains `WORKFLOW_MODE=crew` until the eval A/B supports flipping:
+`eval/run_eval.py --direct` honours the same setting, so both modes score
+against the same golden sets. CrewAI is removed in that flip. A relevance
+gate (`RETRIEVAL_MIN_SIMILARITY` / `RETRIEVAL_MIN_BM25`, both default off)
+can pre-filter retrieved chunks on raw cosine similarity / BM25 before
+grading; calibrate the floors from the golden set before enabling.
+
 ## Tests and eval
 
 ```bash
 python -m pytest -q        # unit tests — pure functions, no keys or network
 ruff check .               # lint
 python -m eval.run_eval --api-key $API_KEY        # against a running server
-python -m eval.run_eval --direct                  # crew in-process, no server
+python -m eval.run_eval --direct                  # in-process, no server
+WORKFLOW_MODE=crag python -m eval.run_eval --direct   # A/B the CRAG workflow
 ```
 
 Eval reports land in `eval/results/<timestamp>.json`. The pass threshold is
@@ -157,6 +194,8 @@ server.py / client.py / ingest.py   entrypoints (serve / query / index)
 agentic_rag/
   config.py                  env-based settings (incl. RAG settings)
   crew.py                    the demo's two-agent crew, model pinned explicitly
+  workflow.py                LangGraph CRAG graph (WORKFLOW_MODE=crag)
+  grader.py                  LLM-as-judge evidence grader (GOOD/WEAK)
   api.py                     FastAPI app: POST /predict + GET /health
   auth.py / middleware.py    API-key auth + request logging (Starlette)
   ratelimit.py               per-key token bucket

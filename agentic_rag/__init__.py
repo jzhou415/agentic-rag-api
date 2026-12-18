@@ -1,5 +1,7 @@
-"""Production Agentic RAG API — CrewAI research crew served by FastAPI,
-hardened with auth, rate limiting, guardrails, structured observability,
+"""Production Agentic RAG API — served by FastAPI, with two orchestration
+modes: the original CrewAI Researcher+Writer crew (WORKFLOW_MODE=crew,
+default) and a LangGraph corrective-RAG workflow (WORKFLOW_MODE=crag).
+Hardened with auth, rate limiting, guardrails, structured observability,
 an LLM-as-judge eval harness, and container deployment."""
 
 __all__ = ["__version__"]

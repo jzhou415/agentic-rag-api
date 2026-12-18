@@ -97,13 +97,48 @@ Reports land in `eval/results/<timestamp>.json`. Exit code is non-zero when
 the pass rate is below 0.7. Direct mode (no server needed) also works:
 `python -m eval.run_eval --direct`.
 
-## 8. Run the unit tests
+## 8. Try the LangGraph CRAG workflow
+
+Default mode is the CrewAI crew (`WORKFLOW_MODE=crew`). To run the
+corrective-RAG graph instead, add this line to `.env` and restart the
+server:
+
+```
+WORKFLOW_MODE=crag
+```
+
+Then ask the question that started this design — the sample corpus has
+nothing about China, so the graph should grade the KB evidence WEAK,
+fall back to Tavily, and answer from the web:
+
+```powershell
+python client.py --query "What is the capital city of China?"
+```
+
+`client.py` prints the workflow `meta` block (route, evidence source,
+grades, retries) after the answer — that block is how you verify the
+graph took the path you expect. Remove the `.env` line (or set it back
+to `crew`) to return to the crew.
+
+A/B the two modes on the same golden set, in-process. PowerShell does
+not support the bash `VAR=value command` prefix, so set the variable
+in its own statement:
+
+```powershell
+$env:WORKFLOW_MODE = "crew"; python -m eval.run_eval --direct
+$env:WORKFLOW_MODE = "crag"; python -m eval.run_eval --direct
+Remove-Item Env:WORKFLOW_MODE
+```
+
+Compare the two reports in `eval/results/` before flipping the default.
+
+## 9. Run the unit tests
 
 ```powershell
 python -m pytest -q
 ```
 
-34 tests, all pure functions — no keys or network needed.
+56 tests, all pure functions — no keys or network needed.
 
 ## Troubleshooting
 

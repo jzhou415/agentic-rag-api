@@ -44,15 +44,15 @@ def ask_http(url: str, api_key: str, question: str) -> str:
     return resp.json().get("output", "")
 
 
-def ask_direct(crew, question: str) -> str:
-    result = crew.kickoff(inputs={"query": question})
-    return getattr(result, "raw", None) or str(result)
+def build_direct_ask():  # type: ignore[no-untyped-def]
+    """Build the in-process ask function for --direct mode.
 
-
-def build_direct_crew():  # type: ignore[no-untyped-def]
-    """Build the crew for --direct mode, with the corpus retriever when available."""
+    Honours WORKFLOW_MODE, so the same golden set A/Bs the CrewAI crew
+    against the LangGraph CRAG workflow:
+        WORKFLOW_MODE=crew python -m eval.run_eval --direct
+        WORKFLOW_MODE=crag python -m eval.run_eval --direct
+    """
     from agentic_rag.config import Settings
-    from agentic_rag.crew import build_crew
     from agentic_rag.retrieval import Retriever
 
     settings = Settings.from_env()
@@ -63,7 +63,32 @@ def build_direct_crew():  # type: ignore[no-untyped-def]
             retriever = candidate
     except Exception as exc:  # noqa: BLE001 -- any corpus failure degrades to web-only
         logger.warning(f"corpus unavailable, running web-only: {exc}")
-    return build_crew(settings, retriever=retriever)
+
+    if settings.workflow_mode == "crag":
+        from agentic_rag.workflow import build_workflow, run_workflow
+
+        graph = build_workflow(settings, retriever=retriever)
+
+        def ask_crag(question: str) -> str:
+            result = run_workflow(graph, question)
+            print(
+                f"    [crag] route={result.route} evidence={result.evidence_source} "
+                f"kb={result.kb_grade} web={result.web_grade} retries={result.retries}",
+                flush=True,
+            )
+            return result.answer
+
+        return ask_crag
+
+    from agentic_rag.crew import build_crew
+
+    crew = build_crew(settings, retriever=retriever)
+
+    def ask_crew(question: str) -> str:
+        result = crew.kickoff(inputs={"query": question})
+        return getattr(result, "raw", None) or str(result)
+
+    return ask_crew
 
 
 def main() -> int:
@@ -81,13 +106,13 @@ def main() -> int:
         return 2
 
     golden = load_golden(Path(args.golden))
-    direct_crew = build_direct_crew() if args.direct else None
+    direct_ask = build_direct_ask() if args.direct else None
     results: list[QuestionResult] = []
     for item in golden:
         qid = item["id"]
         print(f"[{qid}] {item['question']}", flush=True)
         try:
-            answer = ask_direct(direct_crew, item["question"]) if args.direct else ask_http(
+            answer = direct_ask(item["question"]) if args.direct else ask_http(
                 args.url, args.api_key, item["question"]
             )
         except Exception as exc:  # noqa: BLE001 -- one bad question must not kill the eval run
