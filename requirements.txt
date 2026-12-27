@@ -28,3 +28,5 @@ chromadb
 langchain-text-splitters
 pypdf
 rank-bm25
+# Golden dataset generation and evaluation
+deepeval

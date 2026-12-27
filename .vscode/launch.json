@@ -6,6 +6,17 @@
     "configurations": [
 
         {
+            "name": "DeepEval: Evaluate generated golden set",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "eval.run_eval_with_deepeval",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.env",
+            "justMyCode": true
+        },
+
+        {
             "name": "Python Debugger: Parse PDF",
             "type": "debugpy",
             "request": "launch",

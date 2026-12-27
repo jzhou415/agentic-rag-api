@@ -37,6 +37,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+eval = [
+    "deepeval",
+]
 otel = [
     "opentelemetry-api",
     "opentelemetry-sdk",

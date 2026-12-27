@@ -12,7 +12,7 @@ from agentic_rag.api import create_app
 from agentic_rag.config import Settings
 from agentic_rag.grader import GradeVerdict, grade_evidence
 from agentic_rag.retrieval import RetrievedChunk, Retriever
-from agentic_rag.workflow import build_workflow, run_workflow
+from agentic_rag.workflow import _build_llm, build_workflow, run_workflow
 
 
 class FakeLLM:
@@ -94,6 +94,16 @@ def _graph(llm, retriever=None, tavily=None, **settings_overrides):
 
 
 # --- grader ---------------------------------------------------------------
+
+
+def test_workflow_llm_omits_temperature_from_real_request_payload(monkeypatch):
+    # Construct the real adapter with a dummy key; inspect its payload without sending it.
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key-no-network")
+    llm = _build_llm(Settings(llm_model="openai/gpt-6-luna"))
+    assert llm is not None
+    payload = llm._get_request_payload("Test question")
+    assert payload["model"] == "gpt-6-luna"
+    assert "temperature" not in payload
 
 
 def test_grader_empty_evidence_is_weak_without_llm_call():

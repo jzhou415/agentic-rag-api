@@ -129,7 +129,9 @@ def _build_llm(settings: Settings):  # type: ignore[no-untyped-def]
         from langchain_openai import ChatOpenAI
 
         model = settings.llm_model.removeprefix("openai/")
-        return ChatOpenAI(model=model, temperature=0)
+        # Some models accept only their default temperature. Leave sampling
+        # unset rather than sending a value that can invalidate every request.
+        return ChatOpenAI(model=model)
     except Exception as exc:  # noqa: BLE001 -- degrade, surface at request time
         logger.warning(f"workflow LLM unavailable: {exc}")
         return None

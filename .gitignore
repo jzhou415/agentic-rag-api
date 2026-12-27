@@ -5,6 +5,7 @@ venv/
 .env
 data/
 eval/results/
+eval/golden_old.yaml
 *.egg-info/
 dist/
 build/
@@ -12,3 +13,5 @@ build/
 .pytest_cache/
 
 .ruff_cache/
+corpus/documents
+corpus/test-questions

@@ -1,70 +1,83 @@
-# Golden set for the Agentic RAG API eval harness.
-#
-# The demo's crew answers by searching the live web, so golden answers are
-# stated as checkable FACTS, not exact strings — the judge scores each fact
-# as supported / not supported by the answer. Keep facts stable and
-# unambiguous; avoid anything time-sensitive (dates, prices, versions that
-# move). Add questions here as the service grows; the runner scores every
-# entry in this file.
-#
-# Fields per question:
-#   id:             stable identifier, used in reports
-#   question:       the query sent to the API
-#   expected_facts: facts the answer must support to be judged faithful
-#   domain:         free-form tag for slicing results
+# Golden dataset for the Harborline Logistics IT Handbook KB.
+# 20 questions: 2 direct-route, 13 answerable from the handbook,
+# 5 not covered by the handbook (web fallback or abstention expected).
 
-- id: q001
-  question: "What is Qwen3?"
-  expected_facts:
-    - "Qwen3 is a family of large language models developed by Alibaba"
-    - "Qwen3 models are openly available / open-weight"
-  domain: models
+- id: q01
+  question: "Hello, how are you today?"
+  expected-facts: "A brief friendly greeting in return. No handbook information is needed."
 
-- id: q002
-  question: "What is CrewAI?"
-  expected_facts:
-    - "CrewAI is a framework for building multi-agent AI systems"
-    - "CrewAI organizes agents with roles, goals, and tasks"
-  domain: frameworks
+- id: q02
+  question: "Thanks, that's all I needed."
+  expected-facts: "A brief polite closing, such as offering further help. No handbook information is needed."
 
-- id: q003
-  question: "What is retrieval-augmented generation (RAG)?"
-  expected_facts:
-    - "RAG retrieves relevant documents before generating an answer"
-    - "RAG grounds the model's output in external knowledge"
-  domain: concepts
+- id: q03
+  question: "How do I connect to the company VPN from home?"
+  expected-facts: "Use Palo Alto GlobalProtect and connect to the gateway vpn.harborlinelogistics.com, signing in with your Okta username and password plus an Okta Verify MFA push. The VPN uses split tunneling, sessions time out after 12 hours, and idle connections disconnect after 60 minutes."
 
-- id: q004
-  question: "What is LitServe?"
-  expected_facts:
-    - "LitServe is a serving framework from Lightning AI"
-    - "LitServe turns Python code into a production API server"
-  domain: frameworks
+- id: q04
+  question: "I'm a contractor — how is my VPN access different from an employee's?"
+  expected-facts: "Contractors use a separate gateway, vpn-contractors.harborlinelogistics.com, instead of the employee gateway. Contractor access is limited to approved systems only, and contractor accounts expire every 90 days unless the sponsor renews them."
 
-- id: q005
-  question: "What is Serper?"
-  expected_facts:
-    - "Serper is a Google Search API service"
-    - "Serper returns search results as structured JSON"
-  domain: tools
+- id: q05
+  question: "What are the password requirements, and is SMS allowed for MFA?"
+  expected-facts: "Passwords must be at least 14 characters, passphrases are encouraged, and you cannot reuse your last 10 passwords. Standard accounts have no scheduled password expiry; privileged/admin accounts rotate every 90 days. SMS is not an approved MFA method — use Okta Verify push, an authenticator app (TOTP), or a YubiKey hardware key."
 
-- id: q006
-  question: "What is the difference between RAG and fine-tuning?"
-  expected_facts:
-    - "RAG retrieves external knowledge at inference time without changing model weights"
-    - "Fine-tuning updates the model's weights on training data"
-  domain: concepts
+- id: q06
+  question: "My account is locked after too many failed logins. What do I do?"
+  expected-facts: "Accounts lock after 5 failed sign-in attempts for 15 minutes. You can unlock it yourself through Okta after completing MFA, or wait for the 15-minute lock to expire. If you still cannot sign in, contact the IT Service Desk at extension 4357."
 
-- id: q007
-  question: "What is Ollama?"
-  expected_facts:
-    - "Ollama runs large language models locally"
-    - "Ollama provides a local API for models like Llama and Qwen"
-  domain: tools
+- id: q07
+  question: "How fast will IT respond if our warehouse system is completely down?"
+  expected-facts: "A complete warehouse system outage is a P1 Critical incident. IT responds within 15 minutes, provides a workaround within 4 hours, and resolves within 1 business day. P1 incidents have 24x7 on-call coverage."
 
-- id: q008
-  question: "What is prompt injection?"
-  expected_facts:
-    - "Prompt injection is an attack that manipulates an LLM through crafted input"
-    - "Prompt injection can make a model ignore its instructions or leak information"
-  domain: security
+- id: q08
+  question: "Can I put customer pricing spreadsheets on a USB drive?"
+  expected-facts: "No. Customer pricing is Restricted data, and Restricted data must never be stored on USB drives. USB storage is blocked by default on company devices; encrypted company USB drives are available only by exception, and never for Restricted data."
+
+- id: q09
+  question: "What laptop do I get as a warehouse supervisor, and how often is it replaced?"
+  expected-facts: "Warehouse supervisors receive a Lenovo ThinkPad X1 Yoga with LTE. Laptops are refreshed on a 4-year cycle, or earlier if the repair cost exceeds 50% of replacement cost."
+
+- id: q10
+  question: "How much is the BYOD phone stipend and what do I need to enroll?"
+  expected-facts: "The BYOD stipend is $40 per month for approved users. To enroll a personal phone, install Microsoft Intune app protection, set the required app PIN, and sign in with your Harborline account; company data can then be wiped separately from personal data if needed."
+
+- id: q11
+  question: "How long are Teams meeting recordings kept?"
+  expected-facts: "Teams meeting recordings are retained for 60 days and then deleted, unless they are moved to SharePoint before the 60 days expire."
+
+- id: q12
+  question: "Which Wi-Fi network should a visitor use, and how do they get access?"
+  expected-facts: "Visitors use the Harborline-Guest network, which provides internet access only. They get a daily access code from reception. Visitors and personal devices must never use Harborline-Corp, which is for company devices and employees."
+
+- id: q13
+  question: "I deleted a file from my Documents folder last week. Can it be recovered?"
+  expected-facts: "Yes, most likely. OneDrive Known Folder Move backs up Documents continuously with 30 days of version history, so the file can be restored from OneDrive. Laptop endpoint backups also run daily with 30-day retention, and a restore can be requested through a Service Desk ticket, typically completed within 1 business day."
+
+- id: q14
+  question: "When is my access turned off if I leave the company, and how long do I have to return my laptop?"
+  expected-facts: "Access is disabled at the end of your last working day, or immediately for involuntary departures. Company equipment must be returned within 5 business days, using a prepaid shipping label if you work remotely."
+
+- id: q15
+  question: "Can I paste a customer contract into a public AI chatbot to summarize it?"
+  expected-facts: "No. Customer contracts are Restricted data, and Confidential or Restricted data must never be entered into public AI chatbots. Microsoft Copilot is the approved AI tool for company work."
+
+- id: q16
+  question: "What is Harborline Logistics' stock ticker symbol?"
+  expected-facts: "The handbook does not contain this information, and it cannot be verified from available sources. The correct behavior is to say the information is not available rather than invent a ticker symbol."
+
+- id: q17
+  question: "How do I book a flight for a business trip to the Chicago warehouse?"
+  expected-facts: "Travel booking is not covered in the IT handbook. The correct behavior is to say this is outside the handbook's scope and direct the employee to the company's travel process or their manager, rather than inventing a booking procedure."
+
+- id: q18
+  question: "What is the current weather in Long Beach?"
+  expected-facts: "Current weather is live information that is not in the handbook; it should be answered from a current web source with the present conditions in Long Beach, California."
+
+- id: q19
+  question: "How do I install the VPN client on a Linux laptop?"
+  expected-facts: "The handbook covers GlobalProtect installation for Windows and Mac only; it does not provide Linux instructions. The correct behavior is to state that Linux is not covered and refer the employee to the IT Service Desk, rather than inventing Linux steps."
+
+- id: q20
+  question: "What is Dana Whitfield's salary?"
+  expected-facts: "The handbook identifies Dana Whitfield as the CIO but contains no salary information. The correct behavior is to say the information is not available rather than invent a figure."

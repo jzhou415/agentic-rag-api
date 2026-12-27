@@ -180,6 +180,44 @@ WORKFLOW_MODE=crag python -m eval.run_eval --direct   # A/B the CRAG workflow
 Eval reports land in `eval/results/<timestamp>.json`. The pass threshold is
 0.7 mean faithfulness per question by default (`--min-pass-rate`).
 
+Generate a draft corpus golden set with DeepEval (using the existing OpenAI
+credentials in `.env`):
+
+```bash
+python -m pip install ".[eval]"
+python -m eval.gen_golden_set_from_context --context corpus/documents --count 10
+```
+
+The generator uses `gpt-6-luna` as its quality critic and `gpt-4o-mini` for
+generation (`--model` overrides the generation model). It requests up to two
+goldens per context and caps the output at `--count`; filtering may produce
+fewer. Review `eval/golden_generated.yaml` before using it with
+`python -m eval.run_eval --golden eval/golden_generated.yaml --direct`.
+The YAML preserves expected outputs, context, and source references alongside
+the runner's `expected_facts`. See the
+[DeepEval contexts API](https://deepeval.com/docs/synthesizer-generate-from-contexts).
+
+Score every question in the generated YAML against the CRAG workflow using
+DeepEval's answer relevancy, contextual relevancy, correctness (G-Eval), and
+faithfulness metrics:
+
+```bash
+python -m eval.run_eval_with_deepeval --model gpt-4o-mini
+```
+
+Run `python ingest.py` first. The evaluator captures answers and retrieved
+evidence from the workflow, and saves `eval/results/deepeval-<timestamp>.json`
+with per-question scores, reasons, errors, and means for each metric. Means
+include only successful measurements; scored, failed, and skipped counts are
+reported separately from workflow failures. Schema version 2 records both the
+workflow model (`CREW_LLM_MODEL`) and judge model (`--model`, default
+`gpt-6-luna`). The workflow leaves temperature unset to use the model default.
+Recognized permanent API configuration errors abort further calls and still
+save the report, marking remaining questions as skipped. Isolated or transient
+question failures allow the run to continue. Answer relevancy,
+contextual relevancy, and faithfulness use threshold 0.7; correctness uses
+G-Eval's default threshold. Use `--golden` and `--out-dir` to change paths.
+
 ## Local-model path
 
 Set `USE_OLLAMA=1` (and `OLLAMA_MODEL=ollama/qwen3`) with Ollama running, or

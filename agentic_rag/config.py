@@ -34,7 +34,7 @@ class Settings:
 
     # CrewAI model string, "provider/model" form. The demo left the model
     # unset (CrewAI default); production pins it explicitly.
-    llm_model: str = "openai/gpt-4o-mini"
+    llm_model: str = "openai/gpt-6-luna"
     # If true, use a local Ollama model instead of a hosted one.
     use_ollama: bool = False
     ollama_model: str = "ollama/qwen3"
@@ -57,7 +57,7 @@ class Settings:
     # Document RAG — the retrieval layer (see agentic_rag/retrieval.py).
     # Same stack shape as the RagBenchmarkPlatform: 1000/200 chunking,
     # text-embedding-3-small, local Chroma, hybrid vector + BM25 retrieval.
-    corpus_dir: str = "corpus"
+    corpus_dir: str = "corpus/documents"
     chroma_dir: str = "data/chroma"
     chroma_collection: str = "agentic_rag_corpus"
     embedding_model: str = "text-embedding-3-small"
@@ -79,7 +79,7 @@ class Settings:
     # only makes the judgments inside nodes. Default stays "crew" until
     # the eval A/B (eval/run_eval.py --direct honours this setting)
     # supports flipping it; CrewAI is removed in that flip.
-    workflow_mode: str = "crew"
+    workflow_mode: str = "crag"
     # Rewrite-and-retry rounds in crag mode when both KB and web evidence
     # grade WEAK. 1 = two attempts total.
     workflow_max_retries: int = 1
@@ -96,7 +96,7 @@ class Settings:
             openai_api_key=os.environ.get("OPENAI_API_KEY", ""),
             auth_enabled=os.environ.get("AUTH_ENABLED", "1").lower()
             not in ("0", "false", "no"),
-            llm_model=os.environ.get("CREW_LLM_MODEL", "openai/gpt-4o-mini"),
+            llm_model=os.environ.get("CREW_LLM_MODEL", "openai/gpt-6-luna"),
             use_ollama=os.environ.get("USE_OLLAMA", "").lower() in ("1", "true", "yes"),
             ollama_model=os.environ.get("OLLAMA_MODEL", "ollama/qwen3"),
             host=os.environ.get("HOST", "0.0.0.0"),
@@ -107,7 +107,7 @@ class Settings:
             in ("1", "true", "yes"),
             log_level=os.environ.get("LOG_LEVEL", "INFO"),
             otel_enabled=os.environ.get("OTEL_ENABLED", "").lower() in ("1", "true", "yes"),
-            corpus_dir=os.environ.get("CORPUS_DIR", "corpus"),
+            corpus_dir=os.environ.get("CORPUS_DIR", "corpus/documents"),
             chroma_dir=os.environ.get("CHROMA_DIR", "data/chroma"),
             chroma_collection=os.environ.get("CHROMA_COLLECTION", "agentic_rag_corpus"),
             embedding_model=os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small"),
