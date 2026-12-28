@@ -90,7 +90,7 @@ def load_questions(path: Path) -> list[dict]:
         raise ValueError("golden file must contain a nonempty list of questions")
     for index, item in enumerate(items, 1):
         if not isinstance(item, dict):
-            raise ValueError(f"golden item {index} must be an object")
+            raise TypeError(f"golden item {index} must be an object")
         for field in ("question", "expected_output"):
             if not isinstance(item.get(field), str) or not item[field].strip():
                 raise ValueError(f"golden item {index} needs a nonempty {field}")
@@ -199,13 +199,13 @@ def evaluate_questions(items: list[dict], ask, metric_factory=build_metrics,
                     measured.update(status="scored", skip_reason=None,
                                     score=score, reason=metric.reason,
                                     passed=bool(metric.is_successful()))
-                except Exception as exc:
+                except Exception as exc: # noqa: BLE001
                     measured.update(status="error", score=None, passed=None,
                                     skip_reason=None, error=str(exc))
                     if is_configuration_error(exc):
                         abort_reason = str(exc)
                         row["fatal_error"] = True
-        except Exception as exc:
+        except Exception as exc: # noqa: BLE001
             row.update(status="error", error=str(exc), error_stage=stage,
                        fatal_error=is_configuration_error(exc))
             for entry in row["metrics"].values():
@@ -285,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
             "by_question": results,
         }
         path = save_report(report, args.out_dir)
-    except Exception as exc:
+    except Exception as exc: # noqa: BLE001
         print(f"evaluation failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(summary, indent=2))

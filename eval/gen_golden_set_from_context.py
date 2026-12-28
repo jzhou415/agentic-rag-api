@@ -182,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
         with args.output.open("w" if args.force else "x", encoding="utf-8") as output:
             output.write("# DeepEval-generated draft: review questions and facts before evaluation.\n")
             yaml.safe_dump(questions, output, allow_unicode=True, sort_keys=False)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- CLI boundary reports SDK and file errors uniformly
         print(f"generation failed: {exc}", file=sys.stderr)
         return 1
     print(f"Wrote {len(questions)}/{args.count} questions to {args.output}; review before use.")
