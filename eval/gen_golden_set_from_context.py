@@ -19,9 +19,9 @@ from dotenv import load_dotenv
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentic_rag.chunking import Chunk, chunk_corpus  # noqa: E402
-from agentic_rag.config import Settings  # noqa: E402
-from agentic_rag.ingestion import load_corpus, load_file  # noqa: E402
+from agentic_rag.chunking import Chunk, chunk_corpus
+from agentic_rag.config import Settings
+from agentic_rag.ingestion import load_corpus, load_file
 
 
 def build_synthesizer(model: str = "gpt-4o-mini"):

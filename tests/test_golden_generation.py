@@ -9,7 +9,10 @@ import yaml
 
 from agentic_rag.chunking import Chunk
 from eval.gen_golden_set_from_context import (
-    build_synthesizer, generate_golden, group_contexts, main,
+    build_synthesizer,
+    generate_golden,
+    group_contexts,
+    main,
 )
 from eval.run_eval import load_golden
 

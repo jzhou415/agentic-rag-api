@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentic_rag.config import Settings  # noqa: E402
+from agentic_rag.config import Settings
 
 METRIC_NAMES = ("answer_relevancy", "contextual_relevancy", "correctness", "faithfulness")
 CONTEXT_METRICS = {"contextual_relevancy", "faithfulness"}
@@ -30,7 +30,10 @@ CONTEXT_METRICS = {"contextual_relevancy", "faithfulness"}
 def build_metrics(model: str | None = None) -> dict:
     """Create fresh metric instances so failed measurements cannot reuse old scores."""
     from deepeval.metrics import (
-        AnswerRelevancyMetric, ContextualRelevancyMetric, FaithfulnessMetric, GEval,
+        AnswerRelevancyMetric,
+        ContextualRelevancyMetric,
+        FaithfulnessMetric,
+        GEval,
     )
     from deepeval.test_case import SingleTurnParams
 
