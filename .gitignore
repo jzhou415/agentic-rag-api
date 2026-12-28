@@ -11,7 +11,7 @@ dist/
 build/
 .DS_Store
 .pytest_cache/
-
+.pytest_tmp
 .ruff_cache/
 corpus/documents
 corpus/test-questions

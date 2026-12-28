@@ -23,13 +23,17 @@ def test_port_from_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_rag_defaults(monkeypatch: pytest.MonkeyPatch):
-    for key in ("CORPUS_DIR", "CHROMA_DIR", "EMBEDDING_MODEL", "CHUNK_SIZE"):
+    monkeypatch.setenv("SETTINGS_TEST_UNRELATED", "preserved")
+    for key in (
+        "CORPUS_DIR", "CHROMA_DIR", "EMBEDDING_MODEL", "CHUNK_SIZE",
+        "CHUNK_OVERLAP", "RETRIEVAL_TOP_K",
+    ):
         monkeypatch.delenv(key, raising=False)
     s = Settings.from_env()
     assert (s.corpus_dir, s.chroma_dir, s.embedding_model) == (
-        "corpus",
+        "corpus/documents",
         "data/chroma",
         "text-embedding-3-small",
     )
     assert (s.chunk_size, s.chunk_overlap, s.retrieval_top_k) == (1000, 200, 5)
-    assert os.environ.get("HOME")  # sanity: unrelated env untouched
+    assert os.environ["SETTINGS_TEST_UNRELATED"] == "preserved"
