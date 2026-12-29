@@ -11,4 +11,5 @@ def test_demo_page_exists_and_calls_predict():
     assert "fetch('/predict'" in html
     assert 'X-API-Key' in html  # key field is sent when provided
     assert '<textarea id="q"' in html
-    assert 'id="answer"' in html
+    assert 'id="response"' in html  # answer + meta badges render here
+    assert 'id="trace"' in html  # execution trace panel

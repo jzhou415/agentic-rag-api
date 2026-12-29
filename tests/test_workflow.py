@@ -280,3 +280,75 @@ def test_api_crag_mode_returns_meta_and_skips_citation_check_on_direct():
     assert body["meta"]["route"] == "direct"
     assert body["meta"]["evidence_source"] == "direct"
     assert body["guardrails"]["output_issues"] == []
+
+
+# --- node events and sources (Step 1 observability) ---------------------------
+
+
+def test_events_and_kb_sources_on_good_path():
+    llm = FakeLLM(grade_queue=["GOOD"])
+    retriever = FakeRetriever(default=[_chunk()])
+    result = run_workflow(_graph(llm, retriever=retriever), "capital of China?")
+    assert [e.node for e in result.events] == [
+        "route_question", "retrieve_kb", "grade_kb", "generate_kb",
+    ]
+    assert all(e.ms >= 0 for e in result.events)
+    grade = result.events[2]
+    assert grade.verdict == "GOOD"
+    assert "[1]" in grade.detail  # relied-on markers surfaced
+    assert [(s.marker, s.title) for s in result.sources] == [
+        ("[1]", "corpus/notes.md")
+    ]
+
+
+def test_events_and_web_sources_on_fallback_path():
+    llm = FakeLLM(grade_queue=["WEAK", "GOOD"])
+    tavily = FakeTavily(results=[
+        {"title": "Beijing", "url": "https://example.com/beijing",
+         "content": "Beijing is the capital."},
+    ])
+    result = run_workflow(
+        _graph(llm, retriever=FakeRetriever(default=[_chunk()]), tavily=tavily),
+        "capital of China?",
+    )
+    assert [e.node for e in result.events] == [
+        "route_question", "retrieve_kb", "grade_kb",
+        "web_search", "grade_web", "generate_web",
+    ]
+    assert result.sources[0].url == "https://example.com/beijing"
+    assert result.sources[0].title == "Beijing"
+
+
+def test_abstain_events_show_rewrite_and_no_sources():
+    llm = FakeLLM(grade_queue=["WEAK", "WEAK", "WEAK", "WEAK"])
+    result = run_workflow(
+        _graph(llm, retriever=FakeRetriever()), "capital of China?"
+    )
+    nodes = [e.node for e in result.events]
+    assert "rewrite_query" in nodes
+    assert nodes[-1] == "abstain"
+    rewrite = result.events[nodes.index("rewrite_query")]
+    assert "rewritten specific query" in rewrite.detail
+    assert result.sources == []
+
+
+def test_api_meta_carries_events_and_sources():
+    settings = Settings(api_keys={"test-key"}, workflow_mode="crag")
+    app = create_app(settings)
+    app.state.workflow = _graph(
+        FakeLLM(grade_queue=["GOOD"]),
+        retriever=FakeRetriever(default=[_chunk()]),
+    )
+    client = TestClient(app)
+    resp = client.post(
+        "/predict", json={"query": "capital of China?"},
+        headers={"X-API-Key": "test-key"},
+    )
+    assert resp.status_code == 200
+    meta = resp.json()["meta"]
+    assert [e["node"] for e in meta["events"]] == [
+        "route_question", "retrieve_kb", "grade_kb", "generate_kb",
+    ]
+    assert meta["sources"] == [
+        {"marker": "[1]", "title": "corpus/notes.md", "url": None, "page": None}
+    ]

@@ -64,12 +64,32 @@ class GuardrailReport(BaseModel):
     enforced: bool
 
 
+class NodeEvent(BaseModel):
+    """One executed workflow node, measured server-side."""
+
+    node: str
+    ms: float
+    verdict: str | None = None
+    detail: str = ""
+
+
+class SourceRef(BaseModel):
+    """The document or page behind one [n] citation marker."""
+
+    marker: str
+    title: str
+    url: str | None = None
+    page: int | None = None
+
+
 class ResponseMeta(BaseModel):
     """How the answer was produced. Additive: older clients ignore it.
 
     Crew mode reports mode="crew" with no grades. CRAG mode reports the
     route taken, which evidence source grounded the answer (kb | web |
     direct | none for abstain), the evidence grades, and retry count.
+    It also carries the measured node events and the named sources
+    behind the citation markers, so clients render a real trace.
     """
 
     mode: str
@@ -78,6 +98,8 @@ class ResponseMeta(BaseModel):
     kb_grade: str | None = None
     web_grade: str | None = None
     retries: int = 0
+    events: list[NodeEvent] = []
+    sources: list[SourceRef] = []
 
 
 class PredictResponse(BaseModel):
@@ -150,6 +172,8 @@ def create_app(settings: Settings) -> FastAPI:
                 kb_grade=result.kb_grade,
                 web_grade=result.web_grade,
                 retries=result.retries,
+                events=[NodeEvent(**vars(event)) for event in result.events],
+                sources=[SourceRef(**vars(source)) for source in result.sources],
             )
             # The citation smoke check applies to evidence-grounded
             # answers. Direct answers and abstentions cite nothing by

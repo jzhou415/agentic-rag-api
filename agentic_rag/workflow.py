@@ -41,6 +41,7 @@ that into a typed result for the API layer.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Literal, TypedDict
 
@@ -88,6 +89,34 @@ class WorkflowState(TypedDict, total=False):
     rewritten_queries: list[str]
     answer: str
     evidence_source: str  # "direct" | "kb" | "web" | "none"
+    # Observability (Step 1): one event per node executed, in order, and
+    # the named sources behind the [n] citation markers for each evidence
+    # block. Returned in the API response meta so clients render measured
+    # traces instead of reconstructing the path.
+    events: list[dict]
+    kb_sources: list[dict]
+    web_sources: list[dict]
+
+
+@dataclass
+class NodeEvent:
+    """One executed workflow node: verdict (when it judged), wall time,
+    and a one-line human detail."""
+
+    node: str
+    ms: float
+    verdict: str | None = None
+    detail: str = ""
+
+
+@dataclass
+class SourceRef:
+    """The document or page behind one [n] citation marker."""
+
+    marker: str  # "[1]", "[2]", ...
+    title: str  # KB document name, or web result title
+    url: str | None = None  # web only
+    page: int | None = None  # KB PDF page, when known
 
 
 @dataclass
@@ -99,6 +128,10 @@ class WorkflowResult:
     web_grade: str | None = None
     retries: int = 0
     rewritten_queries: list[str] = field(default_factory=list)
+    events: list[NodeEvent] = field(default_factory=list)
+    # Sources of the evidence block that grounded the answer (kb or web);
+    # empty for direct answers and abstentions, which cite nothing.
+    sources: list[SourceRef] = field(default_factory=list)
 
 
 class _RouteDecision(BaseModel):
@@ -175,13 +208,39 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
             )
         return llm
 
+    def _record(
+        state: WorkflowState,
+        node: str,
+        started: float,
+        verdict: str | None = None,
+        detail: str = "",
+    ) -> list[dict]:
+        """Append one measured node event to the run's event list."""
+        event = {
+            "node": node,
+            "ms": round((time.perf_counter() - started) * 1000, 1),
+            "verdict": verdict,
+            "detail": detail,
+        }
+        return [*state.get("events", []), event]
+
     # --- nodes -----------------------------------------------------------
 
     def route_question(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         query = state["query"]
         if _GREETING_RE.match(query):
             log_event(logger, "workflow_route", route="direct", via="rules")
-            return {"route": "direct", "current_query": query, "attempts": 0}
+            return {
+                "route": "direct",
+                "current_query": query,
+                "attempts": 0,
+                "events": _record(
+                    state, "route_question", started,
+                    verdict="DIRECT",
+                    detail="Greeting / small talk matched by rules — no retrieval.",
+                ),
+            }
         decision = require_llm().with_structured_output(_RouteDecision).invoke(
             [
                 SystemMessage(
@@ -196,42 +255,99 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
             ]
         )
         log_event(logger, "workflow_route", route=decision.route, via="llm")
-        return {"route": decision.route, "current_query": query, "attempts": 0}
+        return {
+            "route": decision.route,
+            "current_query": query,
+            "attempts": 0,
+            "events": _record(
+                state, "route_question", started,
+                verdict=decision.route.upper(),
+                detail=f"LLM classifier: {decision.reason}",
+            ),
+        }
 
     def direct_answer(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         answer = _llm_text(
             require_llm(),
             "You are a helpful assistant. Answer briefly and warmly.",
             state["query"],
         )
-        return {"answer": answer, "evidence_source": "direct"}
+        return {
+            "answer": answer,
+            "evidence_source": "direct",
+            "events": _record(
+                state, "direct_answer", started, detail="No sources needed."
+            ),
+        }
 
     def retrieve_kb(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         if retriever is None:
             log_event(logger, "workflow_retrieve", chunks=0, corpus=False)
-            return {"kb_evidence": ""}
+            return {
+                "kb_evidence": "",
+                "kb_sources": [],
+                "events": _record(
+                    state, "retrieve_kb", started,
+                    detail="No corpus loaded — 0 passages.",
+                ),
+            }
         chunks = retriever.retrieve(state["current_query"])
+        best = max((c.vector_similarity or 0.0 for c in chunks), default=None)
         log_event(
             logger,
             "workflow_retrieve",
             chunks=len(chunks),
-            best_similarity=max(
-                (c.vector_similarity or 0.0 for c in chunks), default=None
-            ),
+            best_similarity=best,
             attempt=state.get("attempts", 0),
         )
-        return {"kb_evidence": format_for_prompt(chunks) if chunks else ""}
+        detail = f"{len(chunks)} passage(s) retrieved, hybrid BM25 + vector."
+        if best:
+            detail += f" Best similarity {best:.2f}."
+        return {
+            "kb_evidence": format_for_prompt(chunks) if chunks else "",
+            "kb_sources": [
+                {
+                    "marker": f"[{i}]",
+                    "title": chunk.source,
+                    "url": None,
+                    "page": chunk.page if chunk.page and chunk.page > 0 else None,
+                }
+                for i, chunk in enumerate(chunks, start=1)
+            ],
+            "events": _record(state, "retrieve_kb", started, detail=detail),
+        }
 
     def grade_kb(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         verdict = grade_evidence(
             require_llm(), state["query"], state.get("kb_evidence", ""), source="kb"
         )
-        return {"kb_grade": verdict.verdict, "kb_grade_reason": verdict.reason}
+        detail = verdict.reason
+        if verdict.relied_on:
+            detail += f" Relied on {' '.join(verdict.relied_on)}."
+        return {
+            "kb_grade": verdict.verdict,
+            "kb_grade_reason": verdict.reason,
+            "events": _record(
+                state, "grade_kb", started,
+                verdict=verdict.verdict, detail=detail,
+            ),
+        }
 
     def web_search(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         if tavily_client is None:
             log_event(logger, "workflow_web_search", results=0, client=False)
-            return {"web_evidence": ""}
+            return {
+                "web_evidence": "",
+                "web_sources": [],
+                "events": _record(
+                    state, "web_search", started,
+                    detail="No Tavily client configured — 0 results.",
+                ),
+            }
         try:
             response = tavily_client.search(state["current_query"], max_results=5)
             results = response.get("results", []) if isinstance(response, dict) else []
@@ -239,15 +355,42 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
             logger.warning(f"Tavily search failed: {exc}")
             results = []
         log_event(logger, "workflow_web_search", results=len(results))
-        return {"web_evidence": _format_web_results(results) if results else ""}
+        return {
+            "web_evidence": _format_web_results(results) if results else "",
+            "web_sources": [
+                {
+                    "marker": f"[{i}]",
+                    "title": (item.get("title") or item.get("url") or "").strip(),
+                    "url": (item.get("url") or "").strip() or None,
+                    "page": None,
+                }
+                for i, item in enumerate(results, start=1)
+            ],
+            "events": _record(
+                state, "web_search", started,
+                detail=f"Tavily returned {len(results)} result(s).",
+            ),
+        }
 
     def grade_web(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         verdict = grade_evidence(
             require_llm(), state["query"], state.get("web_evidence", ""), source="web"
         )
-        return {"web_grade": verdict.verdict, "web_grade_reason": verdict.reason}
+        detail = verdict.reason
+        if verdict.relied_on:
+            detail += f" Relied on {' '.join(verdict.relied_on)}."
+        return {
+            "web_grade": verdict.verdict,
+            "web_grade_reason": verdict.reason,
+            "events": _record(
+                state, "grade_web", started,
+                verdict=verdict.verdict, detail=detail,
+            ),
+        }
 
     def _generate(state: WorkflowState, evidence: str, source: str) -> WorkflowState:
+        started = time.perf_counter()
         answer = _llm_text(
             require_llm(),
             (
@@ -259,7 +402,15 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
             f"Question: {state['query']}\n\nEvidence:\n{evidence}",
         )
         log_event(logger, "workflow_generate", source=source)
-        return {"answer": answer, "evidence_source": source}
+        return {
+            "answer": answer,
+            "evidence_source": source,
+            "events": _record(
+                state, f"generate_{source}", started,
+                detail=f"Grounded in {source.upper()} evidence; "
+                       "output check applied by the API layer.",
+            ),
+        }
 
     def generate_kb(state: WorkflowState) -> WorkflowState:
         return _generate(state, state.get("kb_evidence", ""), "kb")
@@ -268,6 +419,7 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
         return _generate(state, state.get("web_evidence", ""), "web")
 
     def rewrite_query(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         rewritten = _llm_text(
             require_llm(),
             (
@@ -293,13 +445,25 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
             # the next attempt's routing or the response meta.
             "kb_grade": "",
             "web_grade": "",
+            "events": _record(
+                state, "rewrite_query", started,
+                detail=f'Rewrote query to: "{rewritten}" — full loop repeats.',
+            ),
         }
 
     def abstain(state: WorkflowState) -> WorkflowState:
+        started = time.perf_counter()
         log_event(
             logger, "workflow_abstain", attempts=state.get("attempts", 0)
         )
-        return {"answer": _ABSTAIN_MESSAGE, "evidence_source": "none"}
+        return {
+            "answer": _ABSTAIN_MESSAGE,
+            "evidence_source": "none",
+            "events": _record(
+                state, "abstain", started,
+                detail="Retry budget exhausted — no guessing.",
+            ),
+        }
 
     # --- conditional edges -------------------------------------------------
 
@@ -352,15 +516,23 @@ def build_workflow(settings: Settings, retriever: Retriever | None = None, llm=N
 def run_workflow(graph, query: str) -> WorkflowResult:  # type: ignore[no-untyped-def]
     """Run one question through the compiled graph."""
     state = graph.invoke(
-        {"query": query, "attempts": 0, "rewritten_queries": []},
+        {"query": query, "attempts": 0, "rewritten_queries": [], "events": []},
         config={"recursion_limit": 50},
+    )
+    evidence_source = state.get("evidence_source", "none")
+    raw_sources = (
+        state.get("kb_sources", []) if evidence_source == "kb"
+        else state.get("web_sources", []) if evidence_source == "web"
+        else []
     )
     return WorkflowResult(
         answer=state.get("answer", ""),
         route=state.get("route", "kb"),
-        evidence_source=state.get("evidence_source", "none"),
+        evidence_source=evidence_source,
         kb_grade=state.get("kb_grade") or None,
         web_grade=state.get("web_grade") or None,
         retries=state.get("attempts", 0),
         rewritten_queries=state.get("rewritten_queries", []),
+        events=[NodeEvent(**event) for event in state.get("events", [])],
+        sources=[SourceRef(**source) for source in raw_sources],
     )

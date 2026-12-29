@@ -3,92 +3,496 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agentic RAG API — Demo</title>
+<title>Agentic RAG API — Agent Workspace</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
-  h1 { font-size: 1.5rem; }
-  p.hint { color: #555; }
-  textarea, input[type=text] { width: 100%; box-sizing: border-box; padding: 0.6rem; font: inherit; border: 1px solid #ccc; border-radius: 6px; }
-  textarea { min-height: 4.5rem; }
-  button { margin-top: 0.75rem; padding: 0.6rem 1.2rem; font: inherit; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
-  button:disabled { background: #93c5fd; cursor: wait; }
-  #answer { white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-top: 1rem; min-height: 3rem; }
-  #meta { color: #555; font-size: 0.85rem; margin-top: 0.5rem; white-space: pre-wrap; }
-  .error { color: #b91c1c; }
-  details { margin-top: 1rem; color: #555; font-size: 0.9rem; }
-  code { background: #f1f5f9; padding: 0 0.25rem; border-radius: 3px; }
+  :root{
+    --bg:#f4f2fb; --card:#ffffff; --ink:#17132b; --muted:#6b6785;
+    --accent:#5b3df5; --accent-soft:#efeaff; --border:#e4e0f5;
+    --dark:#14102b; --dark-card:#1e1940; --dark-muted:#a49fd0;
+    --good:#0e9f6e; --good-bg:#e3f7ee; --weak:#d97706; --weak-bg:#fdf0dd;
+    --bad:#dc2626; --bad-bg:#fde8e8; --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg); color:var(--ink); padding:20px;}
+  .topbar{display:flex; align-items:center; gap:12px; max-width:1440px;
+          margin:0 auto 16px; flex-wrap:wrap;}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);
+        color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .topbar .name{font-weight:700; font-size:1.05rem;}
+  .topbar .crumb{color:var(--muted);}
+  .topbar .spacer{flex:1;}
+  .badge{background:var(--accent-soft); color:var(--accent); border-radius:999px;
+         padding:5px 12px; font-size:.8rem; font-weight:600;}
+  .badge.plain{background:#fff; color:var(--muted); border:1px solid var(--border);}
+  .layout{display:grid; grid-template-columns:300px 1fr 340px; gap:16px;
+          max-width:1440px; margin:0 auto; align-items:start;}
+  @media (max-width:1100px){.layout{grid-template-columns:1fr;}}
+  .card{background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); padding:22px;}
+  .kicker{font-size:.72rem; letter-spacing:.12em; color:var(--accent);
+          font-weight:700; text-transform:uppercase; margin-bottom:8px;}
+  h1{font-size:1.7rem; margin-bottom:8px;}
+  h2{font-size:1.35rem; margin-bottom:14px;}
+  .sub{color:var(--muted); font-size:.92rem; line-height:1.45;}
+  .group-label{font-size:.7rem; letter-spacing:.12em; font-weight:700;
+               color:var(--muted); text-transform:uppercase; margin:16px 0 8px;}
+  .step{display:flex; gap:12px; padding:7px 8px; border-radius:10px;}
+  .step .n{font-size:.75rem; font-weight:700; color:var(--accent);
+           background:var(--accent-soft); border-radius:7px; width:26px; height:22px;
+           display:flex;align-items:center;justify-content:center;flex:none;}
+  .step .t{font-weight:600; font-size:.92rem;}
+  .step .d{color:var(--muted); font-size:.82rem; line-height:1.35;}
+  .step.cond .t::after{content:" · if WEAK"; color:var(--weak);
+                       font-weight:600; font-size:.78rem;}
+  .btn{display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px;
+       border:1px solid var(--border); border-radius:12px; background:#fff;
+       font-size:.92rem; font-weight:600; margin-bottom:10px; color:var(--ink);
+       font-family:inherit; text-align:left;}
+  .btn[disabled]{opacity:.65; cursor:not-allowed;}
+  .btn .soon{margin-left:auto; font-size:.68rem; color:var(--muted);
+             border:1px solid var(--border); border-radius:999px;
+             padding:2px 8px; font-weight:600; white-space:nowrap;}
+  .corpus{font-size:.85rem; color:var(--muted); line-height:1.5;
+          background:#faf9ff; border:1px dashed var(--border);
+          border-radius:12px; padding:12px 14px;}
+  .corpus b{color:var(--ink);}
+  label{font-size:.85rem; font-weight:600; display:block; margin:14px 0 6px;}
+  label .hint{float:right; color:var(--muted); font-weight:400; font-size:.78rem;}
+  textarea,input[type=password]{width:100%; border:1px solid var(--border);
+    border-radius:12px; padding:12px 14px; font-size:.95rem; font-family:inherit;
+    background:#fcfbff; resize:vertical;}
+  textarea:focus,input:focus{outline:2px solid var(--accent-soft);
+                             border-color:var(--accent);}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .chip{font-size:.8rem; border:1px solid var(--border); background:#fff;
+        border-radius:999px; padding:6px 12px; cursor:pointer; color:var(--muted);
+        font-family:inherit;}
+  .chip:hover{border-color:var(--accent); color:var(--accent);}
+  .submit-row{display:flex; align-items:center; margin-top:16px;}
+  .submit{background:var(--accent); color:#fff; border:none; border-radius:12px;
+          padding:12px 22px; font-size:.95rem; font-weight:700; cursor:pointer;
+          font-family:inherit;}
+  .submit[disabled]{opacity:.55; cursor:wait;}
+  .submit-row .note{margin-left:auto; color:var(--muted); font-size:.82rem;}
+  .answer{font-size:.98rem; line-height:1.6; white-space:pre-wrap;}
+  .answer .cite{color:var(--accent); font-weight:700; font-size:.85em;}
+  .placeholder{color:var(--muted); font-size:.94rem; line-height:1.55;}
+  .meta-badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .mbadge{font-size:.76rem; font-weight:700; border-radius:999px; padding:4px 11px;
+          background:#f1effc; color:var(--muted);}
+  .mbadge b{color:var(--ink);}
+  .mbadge.good{background:var(--good-bg); color:var(--good);}
+  .mbadge.weak{background:var(--weak-bg); color:var(--weak);}
+  .guardrails{font-size:.84rem; color:var(--muted); margin-top:10px;
+              border-top:1px solid var(--border); padding-top:10px;}
+  .guardrails .ok{color:var(--good); font-weight:700;}
+  .guardrails .warn{color:var(--weak); font-weight:700;}
+  .state-note{border-radius:12px; padding:14px 16px; font-size:.92rem; line-height:1.55;}
+  .state-note.abstain{background:var(--weak-bg); border:1px solid #f3ddba;}
+  .state-note.error{background:var(--bad-bg); border:1px solid #f5c6c6;}
+  .state-note b{display:block; margin-bottom:4px;}
+  .trace{background:var(--dark); color:#fff; border-radius:var(--radius); padding:22px;}
+  .trace .kicker{color:#9d8fff;}
+  .trace h2{color:#fff;}
+  .trace .sub{color:var(--dark-muted);}
+  .run-status{background:var(--dark-card); border-radius:12px; padding:12px 14px;
+              display:flex; align-items:center; gap:10px; margin:16px 0; font-size:.88rem;}
+  .dot{width:9px;height:9px;border-radius:50%;background:#2ee6a8;flex:none;}
+  .dot.amber{background:#fbbf24;} .dot.red{background:#f87171;} .dot.grey{background:#5a548f;}
+  .run-status .right{margin-left:auto; color:var(--dark-muted); font-size:.8rem;}
+  .tnode{display:flex; gap:12px; padding:10px 0; position:relative;}
+  .tnode::before{content:""; position:absolute; left:13px; top:38px; bottom:-6px;
+                 width:2px; background:#2c2660;}
+  .tnode:last-of-type::before{display:none;}
+  .ticon{width:28px;height:28px;border-radius:9px;background:var(--dark-card);
+         display:flex;align-items:center;justify-content:center;flex:none;
+         font-size:.72rem;font-weight:700;color:#c9c2ff;z-index:1;}
+  .tnode .tt{font-weight:600; font-size:.92rem; display:flex; gap:8px; align-items:center;}
+  .tnode .ms{margin-left:auto; color:var(--dark-muted); font-size:.78rem; font-weight:400;}
+  .sources{margin-top:14px;}
+  .source{display:inline-flex; gap:8px; align-items:center; border:1px solid var(--border);
+          border-radius:10px; padding:8px 12px; font-size:.84rem; margin:0 8px 8px 0;
+          background:#fcfbff;}
+  .source .pg{color:var(--muted);}
+  .tnode .td{color:var(--dark-muted); font-size:.82rem; line-height:1.4; margin-top:2px;}
+  .verdict{font-size:.68rem; font-weight:800; letter-spacing:.06em;
+           border-radius:999px; padding:2px 9px;}
+  .verdict.good{background:rgba(46,230,168,.15); color:#2ee6a8;}
+  .verdict.weak{background:rgba(251,191,36,.15); color:#fbbf24;}
+  .verdict.info{background:rgba(157,143,255,.18); color:#c9c2ff;}
+  .trace-foot{display:flex; gap:24px; border-top:1px solid #2c2660;
+              margin-top:14px; padding-top:14px;}
+  .trace-foot .big{font-size:1.25rem; font-weight:800;}
+  .trace-foot .lbl{color:var(--dark-muted); font-size:.76rem;}
+  .footnote{max-width:1440px; margin:14px auto 0; color:var(--muted);
+            font-size:.82rem; line-height:1.55;}
 </style>
 </head>
 <body>
-<h1>Agentic RAG API — live demo</h1>
-<p class="hint">Ask a question. The Researcher agent searches this project's document
-corpus first, then the web, and the Writer answers with cited sources.</p>
 
-<label for="q">Question</label>
-<textarea id="q" placeholder="What are the five production modules of this service?">What are the five production modules of this service?</textarea>
+<div class="topbar">
+  <div class="logo">⬡</div>
+  <span class="name">Agentic RAG API</span>
+  <span class="crumb">/ Agent workspace</span>
+  <div class="spacer"></div>
+  <span class="badge plain">Corpus: Harborline IT Handbook</span>
+  <span class="badge" id="modeBadge">● mode: —</span>
+</div>
 
-<label for="key">API key (only if this deployment requires one)</label>
-<input type="text" id="key" placeholder="leave empty for the public demo" autocomplete="off">
+<div class="layout">
 
-<br>
-<button id="ask">Ask</button>
+  <!-- 01 OVERVIEW -->
+  <div class="card">
+    <div class="kicker">01 / Agent overview</div>
+    <h1>RAG Agent</h1>
+    <p class="sub">Ask questions about the Harborline IT Handbook. Evidence is
+      graded before anything is generated — weak evidence falls back to web
+      search, and the agent abstains rather than guess.</p>
 
-<div id="answer"></div>
-<div id="meta"></div>
+    <div class="group-label">Request pipeline</div>
+    <div>
+      <div class="step"><span class="n">01</span><div>
+        <div class="t">Authenticate</div>
+        <div class="d">API key checked on every request.</div></div></div>
+      <div class="step"><span class="n">02</span><div>
+        <div class="t">Rate limit</div>
+        <div class="d">Token bucket, 30 requests/min per key.</div></div></div>
+      <div class="step"><span class="n">03</span><div>
+        <div class="t">Input guardrails</div>
+        <div class="d">Length, prompt-injection and PII screening.</div></div></div>
+      <div class="step"><span class="n">04</span><div>
+        <div class="t">Route question</div>
+        <div class="d">Greeting → direct answer; otherwise search.</div></div></div>
+      <div class="step"><span class="n">05</span><div>
+        <div class="t">Retrieve from KB</div>
+        <div class="d">Hybrid vector + BM25, RRF fusion, top 5.</div></div></div>
+      <div class="step"><span class="n">06</span><div>
+        <div class="t">Grade KB evidence</div>
+        <div class="d">LLM-as-judge: GOOD generates, WEAK falls back.</div></div></div>
+      <div class="step cond"><span class="n">07</span><div>
+        <div class="t">Web search</div>
+        <div class="d">Tavily, only when KB evidence is weak.</div></div></div>
+      <div class="step cond"><span class="n">08</span><div>
+        <div class="t">Grade web evidence</div>
+        <div class="d">Same strict grader, second call site.</div></div></div>
+      <div class="step cond"><span class="n">09</span><div>
+        <div class="t">Rewrite &amp; retry</div>
+        <div class="d">One rewritten query, full loop, then stop.</div></div></div>
+      <div class="step"><span class="n">10</span><div>
+        <div class="t">Generate / Abstain</div>
+        <div class="d">Cited answer, output guardrail check — or an honest
+          “won’t guess”.</div></div></div>
+    </div>
 
-<details>
-  <summary>How this demo works</summary>
-  <p>This page calls <code>POST /predict</code> on the same server with
-  <code>{"query": "..."}</code>. The API is a CrewAI Researcher + Writer crew
-  served by FastAPI, with a local Chroma document corpus (hybrid vector +
-  BM25 retrieval), API-key auth, guardrails, and structured logging. Full
-  source and setup: see the project README.</p>
-  <p>Try a corpus question ("How is the service deployed?") and a web question
-  ("What is Qwen3?") and compare the citations.</p>
-</details>
+    <div class="group-label">Knowledge base</div>
+    <button class="btn" disabled>＋ Add company document
+      <span class="soon">endpoint planned</span></button>
+    <button class="btn" disabled>▦ Run evaluation
+      <span class="soon">endpoint planned</span></button>
+    <div class="corpus"><b>Harborline IT Handbook</b> · 15 chapters ·
+      hybrid index (Chroma + BM25)<br>Golden set: 20 questions</div>
+  </div>
+
+  <!-- 02 QUERY + 03 RESPONSE -->
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="kicker">02 / Query</div>
+      <h2>Ask the agent</h2>
+      <label>Your question</label>
+      <textarea id="q" rows="2">How do I connect to the company VPN from home?</textarea>
+      <div class="chips">
+        <button class="chip">Contractor VPN — how is it different?</button>
+        <button class="chip">Password rules &amp; MFA</button>
+        <button class="chip">Can I put pricing on a USB drive?</button>
+        <button class="chip">BYOD stipend</button>
+      </div>
+      <label>API key <span class="hint">Masked · leave empty in public demo mode</span></label>
+      <input type="password" id="apiKey" placeholder="X-API-Key" aria-label="API key">
+      <div class="submit-row">
+        <button class="submit" id="submitBtn">Submit query ➤</button>
+        <span class="note">Grades evidence before generating</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">03 / Response</div>
+      <h2>Agent answer</h2>
+      <div id="response">
+        <p class="placeholder">Submit a question and the answer will appear here,
+          with the evidence source, grades, and guardrail report.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 TRACE -->
+  <div class="trace">
+    <div class="kicker">04 / Observability</div>
+    <h2>Execution trace</h2>
+    <p class="sub">The path the last run actually took — branches appear only
+      when taken.</p>
+    <div id="trace">
+      <div class="run-status"><span class="dot grey"></span>No run yet
+        <span class="right">submit a question</span></div>
+    </div>
+  </div>
+</div>
+
+<p class="footnote">This page calls <code>POST /predict</code> on the same
+  server. The trace renders the measured node events and named sources from
+  the response <code>meta</code>. Full API docs at
+  <a href="/docs">/docs</a>.</p>
 
 <script>
-const askBtn = document.getElementById('ask');
-const answerEl = document.getElementById('answer');
-const metaEl = document.getElementById('meta');
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var runCount = 0;
 
-askBtn.addEventListener('click', async () => {
-  const query = document.getElementById('q').value.trim();
-  const apiKey = document.getElementById('key').value.trim();
-  if (!query) { answerEl.textContent = 'Type a question first.'; return; }
-  askBtn.disabled = true;
-  answerEl.textContent = 'Researching… (the crew searches the corpus, then the web)';
-  metaEl.textContent = '';
-  const started = performance.now();
-  try {
-    const headers = { 'Content-Type': 'application/json' };
-    if (apiKey) headers['X-API-Key'] = apiKey;
-    const resp = await fetch('/predict', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ query }),
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
-    const secs = ((performance.now() - started) / 1000).toFixed(1);
-    if (resp.status === 401) {
-      answerEl.innerHTML = '<span class="error">This deployment requires an API key — paste it above.</span>';
-    } else if (resp.status === 429) {
-      answerEl.innerHTML = '<span class="error">Rate limit reached — please wait a minute and retry.</span>';
-    } else if (!resp.ok) {
-      const text = await resp.text();
-      answerEl.innerHTML = '<span class="error">Error ' + resp.status + ': ' + text.slice(0, 300) + '</span>';
-    } else {
-      const data = await resp.json();
-      answerEl.textContent = data.output || '(empty response)';
-      const g = data.guardrails || {};
-      metaEl.textContent = 'Answered in ' + secs + 's'
-        + ((g.output_issues && g.output_issues.length) ? '\nGuardrail notes: ' + g.output_issues.join('; ') : '');
-    }
-  } catch (err) {
-    answerEl.innerHTML = '<span class="error">Request failed: ' + err.message + '</span>';
-  } finally {
-    askBtn.disabled = false;
   }
-});
+  function badges(items){
+    return '<div class="meta-badges">' + items.map(function(b){
+      return '<span class="mbadge '+(b[2]||'')+'">'+b[0]+' <b>'+esc(b[1])+'</b></span>';
+    }).join('') + '</div>';
+  }
+  function guardrailLine(g){
+    if(!g) return '';
+    function fmt(issues){
+      return (!issues || issues.length === 0)
+        ? '<span class="ok">pass</span>'
+        : '<span class="warn">'+esc(issues.join('; '))+'</span>';
+    }
+    return '<div class="guardrails">Guardrails — input: '+fmt(g.input_issues)+
+           ' · output: '+fmt(g.output_issues)+'</div>';
+  }
+  function traceHtml(status, dotCls, right, nodes, done, total){
+    var h = '<div class="run-status"><span class="dot '+dotCls+'"></span>'+
+            esc(status)+'<span class="right">'+esc(right)+'</span></div>';
+    h += nodes.map(function(n){
+      return '<div class="tnode"><div class="ticon">'+n[0]+'</div>'+
+        '<div style="flex:1"><div class="tt">'+esc(n[1])+
+        (n[3] ? '<span class="verdict '+n[3][1]+'">'+esc(n[3][0])+'</span>' : '')+
+        (n[4] ? '<span class="ms">'+esc(n[4])+'</span>' : '')+
+        '</div><div class="td">'+esc(n[2])+'</div></div></div>';
+    }).join('');
+    if(done){
+      h += '<div class="trace-foot"><div><div class="big">'+esc(done)+'</div>'+
+           '<div class="lbl">Steps complete</div></div>'+
+           '<div><div class="big">'+esc(total)+'</div>'+
+           '<div class="lbl">Total latency</div></div></div>';
+    }
+    return h;
+  }
+
+  // Measured node events from the API (Step 1). Falls back to the
+  // meta-reconstructed path when the server returns no events
+  // (crew mode, or an older server).
+  var NODE_LABELS = {
+    route_question:['04','Route question'],
+    retrieve_kb:['05','Retrieve from KB'],
+    grade_kb:['06','Grade KB evidence'],
+    web_search:['07','Web search'],
+    grade_web:['08','Grade web evidence'],
+    rewrite_query:['09','Rewrite & retry'],
+    generate_kb:['10','Generate answer'],
+    generate_web:['10','Generate answer'],
+    direct_answer:['10','Direct answer'],
+    abstain:['10','Abstain']
+  };
+  function fmtMs(ms){
+    return ms >= 1000 ? (ms/1000).toFixed(2)+' s' : Math.round(ms)+' ms';
+  }
+  function nodesFromEvents(meta){
+    var nodes = [
+      ['01','Authenticate','API key accepted.'],
+      ['02','Rate limit','Within the per-key token bucket.'],
+      ['03','Input guardrails','Screened before routing.']
+    ];
+    meta.events.forEach(function(ev){
+      var label = NODE_LABELS[ev.node] || ['··', ev.node];
+      var chip = null;
+      if(ev.verdict){
+        chip = [ev.verdict,
+                ev.verdict === 'GOOD' ? 'good' :
+                ev.verdict === 'WEAK' ? 'weak' : 'info'];
+      }
+      nodes.push([label[0], label[1], ev.detail || '', chip, fmtMs(ev.ms)]);
+    });
+    return nodes;
+  }
+  function sourcesHtml(sources){
+    if(!sources || sources.length === 0) return '';
+    return '<div class="sources">' + sources.map(function(s){
+      var label = esc(s.marker)+' '+esc(s.title);
+      if(s.page) label += ' <span class="pg">p. '+s.page+'</span>';
+      if(s.url){
+        return '<a class="source" href="'+esc(s.url)+'" target="_blank" '+
+               'rel="noopener">▤ '+label+'</a>';
+      }
+      return '<span class="source">▤ '+label+'</span>';
+    }).join('') + '</div>';
+  }
+
+  // Reconstruct the path taken from response meta (fallback).
+  function nodesFromMeta(meta){
+    var nodes = [
+      ['01','Authenticate','API key accepted.'],
+      ['02','Rate limit','Within the per-key token bucket.'],
+      ['03','Input guardrails','Screened before routing.']
+    ];
+    if(meta.mode !== 'crag'){
+      nodes.push(['04','Crew run','Legacy CrewAI mode — no grading trace.']);
+      return nodes;
+    }
+    if(meta.route === 'direct'){
+      nodes.push(['04','Route question','Greeting / small talk — no retrieval.',
+                  ['DIRECT','info']]);
+      nodes.push(['10','Direct answer','No sources needed.']);
+      return nodes;
+    }
+    nodes.push(['04','Route question','Knowledge question — search the KB.',
+                ['KB','info']]);
+    nodes.push(['05','Retrieve from KB','Hybrid BM25 + vector, top 5.']);
+    if(meta.kb_grade){
+      nodes.push(['06','Grade KB evidence',
+        meta.kb_grade === 'GOOD' ? 'Evidence sufficient to answer.'
+                                 : 'Evidence insufficient — falling back.',
+        [meta.kb_grade, meta.kb_grade === 'GOOD' ? 'good' : 'weak']]);
+    }
+    if(meta.web_grade){
+      nodes.push(['07','Web search','Tavily fallback.']);
+      nodes.push(['08','Grade web evidence',
+        meta.web_grade === 'GOOD' ? 'Web evidence sufficient.'
+                                  : 'Web evidence insufficient.',
+        [meta.web_grade, meta.web_grade === 'GOOD' ? 'good' : 'weak']]);
+    }
+    if(meta.retries > 0){
+      nodes.push(['09','Rewrite & retry',
+        'Query rewritten; full loop repeated '+meta.retries+
+        (meta.retries === 1 ? ' time.' : ' times.')]);
+    }
+    if(meta.evidence_source === 'none'){
+      nodes.push(['10','Abstain','Retry budget exhausted — no guessing.']);
+    } else {
+      nodes.push(['10','Generate answer',
+        'Grounded in '+(meta.evidence_source === 'web' ? 'web' : 'KB')+
+        ' evidence; output check applied.']);
+    }
+    return nodes;
+  }
+
+  function renderSuccess(data, secs){
+    var meta = data.meta || {};
+    $('modeBadge').textContent = '● '+(meta.mode || '—')+' mode';
+    var answer = esc(data.output || '').replace(/\[(\d+)\]/g,
+                   '<span class="cite">[$1]</span>');
+    var items = [];
+    var srcLabel = {kb:'Knowledge base', web:'Web', direct:'Direct answer',
+                    none:'None — abstained'}[meta.evidence_source];
+    if(srcLabel) items.push(['Evidence', srcLabel]);
+    if(meta.kb_grade) items.push(['KB grade', meta.kb_grade,
+                                  meta.kb_grade === 'GOOD' ? 'good' : 'weak']);
+    if(meta.web_grade) items.push(['Web grade', meta.web_grade,
+                                   meta.web_grade === 'GOOD' ? 'good' : 'weak']);
+    if(meta.mode === 'crag') items.push(['Retries', String(meta.retries || 0)]);
+
+    if(meta.evidence_source === 'none'){
+      $('response').innerHTML =
+        '<div class="state-note abstain"><b>Abstained — evidence was not '+
+        'strong enough.</b>'+answer+'</div>'+
+        badges(items) + guardrailLine(data.guardrails);
+    } else {
+      $('response').innerHTML =
+        '<div class="answer">'+answer+'</div>'+
+        badges(items) + sourcesHtml(meta.sources) +
+        guardrailLine(data.guardrails);
+    }
+
+    var nodes = (meta.events && meta.events.length > 0)
+      ? nodesFromEvents(meta) : nodesFromMeta(meta);
+    var abstained = meta.evidence_source === 'none';
+    $('trace').innerHTML = traceHtml(
+      abstained ? 'Completed — abstained' : 'Completed',
+      abstained ? 'amber' : '',
+      'Run '+runCount+' · '+secs.toFixed(2)+' s',
+      nodes, nodes.length+' / '+nodes.length, secs.toFixed(2)+' s');
+  }
+
+  function renderError(status, detail, secs){
+    var titles = {
+      401:'401 — Invalid API key.',
+      429:'429 — Rate limit exceeded.',
+      400:'400 — Blocked by input guardrails.',
+      422:'422 — Invalid request.'
+    };
+    var title = titles[status] || ('Error '+(status || '—')+'.');
+    $('response').innerHTML =
+      '<div class="state-note error"><b>'+esc(title)+'</b>'+
+      esc(detail || 'The request did not complete.')+'</div>'+
+      badges([['Status', String(status || 'network error')]]);
+    var nodes, statusText;
+    if(status === 401){
+      nodes = [['01','Authenticate','API key rejected. Request stopped here.']];
+      statusText = 'Rejected at authentication';
+    } else if(status === 429){
+      nodes = [['01','Authenticate','API key accepted.'],
+               ['02','Rate limit','Token bucket empty. Request stopped here.']];
+      statusText = 'Rejected at rate limit';
+    } else if(status === 400){
+      nodes = [['01','Authenticate','API key accepted.'],
+               ['02','Rate limit','Within the per-key token bucket.'],
+               ['03','Input guardrails','Enforced check failed. Request stopped here.']];
+      statusText = 'Blocked by guardrails';
+    } else {
+      nodes = [['01','Request','Did not complete.']];
+      statusText = 'Failed';
+    }
+    $('trace').innerHTML = traceHtml(statusText, 'red',
+      'Run '+runCount+' · '+secs.toFixed(2)+' s',
+      nodes, nodes.length+' / 10', secs.toFixed(2)+' s');
+  }
+
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click', function(){ $('q').value = c.textContent.trim(); });
+  });
+
+  $('submitBtn').addEventListener('click', function(){
+    var query = $('q').value.trim();
+    if(!query) return;
+    var btn = $('submitBtn');
+    btn.disabled = true; btn.textContent = 'Grading evidence…';
+    runCount += 1;
+    var started = performance.now();
+    var headers = {'Content-Type':'application/json'};
+    var key = $('apiKey').value.trim();
+    if(key) headers['X-API-Key'] = key;
+    fetch('/predict', {
+      method:'POST', headers:headers,
+      body: JSON.stringify({query: query})
+    }).then(function(resp){
+      var secs = (performance.now() - started) / 1000;
+      return resp.json().catch(function(){ return {}; }).then(function(data){
+        if(resp.ok){
+          renderSuccess(data, secs);
+        } else {
+          var detail = data.detail;
+          if(Array.isArray(detail)){
+            detail = detail.map(function(d){ return d.msg || ''; }).join('; ');
+          }
+          renderError(resp.status, detail, secs);
+        }
+      });
+    }).catch(function(err){
+      var secs = (performance.now() - started) / 1000;
+      renderError(0, 'Could not reach the server: '+err.message, secs);
+    }).finally(function(){
+      btn.disabled = false; btn.textContent = 'Submit query ➤';
+    });
+  });
+})();
 </script>
 </body>
 </html>
