@@ -1,60 +1,25 @@
 # DeepEval-generated draft: review questions and facts before evaluation.
 - id: c001
-  question: What steps should you take upon receiving a suspicious email message in
-    Outlook?
+  question: Are Microsoft Teams recordings automatically deleted after 60 days, and
+    where should organizers move valuable recordings to keep them?
   expected_facts:
-  - Use the **Report Phish** button in the Outlook ribbon to report the suspicious
-    message.
-  - One click sends the message with full headers to the security team and removes
-    it from your mailbox.
-  - Do not forward the suspicious email to colleagues.
-  - Do not reply to the sender of the suspicious email.
-  - Do not click any links in the suspicious email.
-  - If you clicked a link or entered credentials, call the IT Service Desk immediately
-    at extension **4357** or +1 (562) 555-0134.
-  - Email `security@harborlinelogistics.com` to report the incident.
-  - Do not power off your computer unless instructed.
-  expected_output: '- Use the **Report Phish** button in the Outlook ribbon to report
-    the suspicious message.
+  - Teams recordings are automatically deleted after 60 days.
+  - Organizers should move valuable recordings to the appropriate SharePoint site
+    before the 60 days expire.
+  expected_output: '- Teams recordings are automatically deleted after 60 days.
 
-    - One click sends the message with full headers to the security team and removes
-    it from your mailbox.
-
-    - Do not forward the suspicious email to colleagues.
-
-    - Do not reply to the sender of the suspicious email.
-
-    - Do not click any links in the suspicious email.
-
-    - If you clicked a link or entered credentials, call the IT Service Desk immediately
-    at extension **4357** or +1 (562) 555-0134.
-
-    - Email `security@harborlinelogistics.com` to report the incident.
-
-    - Do not power off your computer unless instructed.'
+    - Organizers should move valuable recordings to the appropriate SharePoint site
+    before the 60 days expire.'
   domain: corpus
   source: corpus\documents\it-handbook\04-email-and-collaboration.md
   sources:
   - corpus\documents\it-handbook\04-email-and-collaboration.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\04-email-and-collaboration_c02
-  - corpus\documents\it-handbook\04-email-and-collaboration_c03
+  - corpus\documents\it-handbook\04-email-and-collaboration_c14
+  - corpus\documents\it-handbook\04-email-and-collaboration_c15
   context:
-  - 'If you receive a suspicious message, report it with the **Report Phish** button
-    in the Outlook ribbon. One click sends the message, with full headers, to the
-    security team and removes it from your mailbox. Do not forward suspicious mail
-    to colleagues to warn them — forwarding spreads the malicious content and strips
-    the headers the security team needs. Do not reply to the sender, and do not click
-    links to "check" whether they are real.
-
-
-    If you already clicked a link or entered credentials, treat it as a security incident:
-    call the IT Service Desk immediately at extension **4357** from a company phone
-    or +1 (562) 555-0134 from outside, and email `security@harborlinelogistics.com`.
-    Do not power off your computer unless instructed. Speed matters more than embarrassment;
-    a password reset in the first hour prevents most account takeovers.
-
+  - '# Chapter 4: Email and Collaboration
 
     ## 4.5 Microsoft Teams Meetings and Recordings
 
@@ -71,124 +36,37 @@
     — the meeting organizer must move it to the appropriate SharePoint site before
     the 60 days expire. There is no recovery after automatic deletion. Always announce
     when you start recording, and stop recording for portions of a meeting that discuss
-    individual performance, medical, or disciplinary matters.
+    individual performance, medical, or disciplinary matters.'
+  - '# Chapter 4: Email and Collaboration
+
+    ## 4.5 Microsoft Teams Meetings and Recordings
 
 
     Chat messages in Teams are business records subject to the same data-classification
     rules as email. Do not paste Restricted data into chat, and do not use Teams chat
     to approve payments or change bank details; those approvals belong in the finance
-    system of record.
-
-
-    ## 4.6 Shared Mailboxes
-
-
-    Shared mailboxes let a team work from one address — for example, a site operations
-    inbox or a customer service queue. A shared mailbox has its own 50 GB quota, does
-    not require a separate license for the people who access it, and keeps sent items
-    visible to the whole team when configured correctly.
-
-
-    To request a shared mailbox, submit a ticket at `https://help.harborlinelogistics.com`
-    with the requested address, the business purpose, the mailbox owner (a named manager,
-    not a team), and the list of people who need access. Access is granted to named
-    individuals only; when someone leaves the team, the owner must request their removal
-    within 5 business days. Owners review membership every 6 months when prompted
-    by IT. When an employee departs, their mailbox can be converted to a shared mailbox
-    for **90 days** at the manager''s request so the team can pick up ongoing threads;
-    after 90 days it is deleted unless Legal directs otherwise.
-
-
-    ## 4.7 Distribution Lists
-
-
-    Distribution lists (for example, `all-long-beach@harborlinelogistics.com`) are
-    maintained by IT from HR data, so site and department lists update automatically
-    when people join, move, or leave. You cannot edit these lists yourself. To request
-    a new list or a change to a manually maintained list, open a ticket at the portal
-    with the list name, owner, and membership. Lists with more than 100 recipients
-    are moderated: messages require approval from the list owner before delivery,
-    which prevents reply-all storms. Before sending to a large list, check whether
-    a Teams channel or a SharePoint news post would reach the right audience with
-    less noise, and always use BCC when emailing external recipients who should not
-    see each other''s addresses.
-
-
-    ## 4.8 Email Signature Standard
-
-
-    Every external-facing email must carry the standard Harborline signature. Set
-    it up once in Outlook under **Settings → Compose and reply → Email signature**:'
-  - '```
-
-    Firstname Lastname
-
-    Job Title | Department
-
-    Harborline Logistics
-
-    +1 (562) 555-01XX
-
-    firstname.lastname@harborlinelogistics.com
-
-    ```
-
-
-    Use your direct number or your site''s main number in place of the placeholder.
-    Do not add personal quotes, images, animated graphics, or social-media links.
-    The legal disclaimer footer is appended automatically by Microsoft 365 to outbound
-    mail; do not paste your own copy into the signature.
-
-
-    ## 4.9 Out-of-Office Rules
-
-
-    Turn on automatic replies whenever you will be away for one full business day
-    or longer. In Outlook, go to **Settings → General → Automatic replies**, set the
-    start and end times, and write separate internal and external messages. Your message
-    must state the dates you are away, whether you will read email during that time,
-    and the name and contact details of the colleague covering urgent matters. For
-    absences longer than five business days, also delegate your calendar to your cover
-    person and update your Teams status message. Do not put your home address, travel
-    itinerary, or personal phone number in the external message. When you return,
-    automatic replies turn off at the scheduled end time; if you return early, turn
-    them off manually so senders are not misled.'
+    system of record.'
 - id: c002
-  question: How long are Microsoft Teams meeting recordings retained before they are
-    automatically deleted?
+  question: According to Harborline's policies, may Harborline employees paste Restricted
+    data into Teams chat or approve payments or change bank details there?
   expected_facts:
-  - Microsoft Teams meeting recordings are retained for 60 days before being automatically
-    deleted.
-  - If a recording has lasting value, the meeting organizer must move it to the appropriate
-    SharePoint site before the 60 days expire.
-  - There is no recovery after automatic deletion of the recordings.
-  expected_output: "- Microsoft Teams meeting recordings are retained for 60 days\
-    \ before being automatically deleted.  \n- If a recording has lasting value, the\
-    \ meeting organizer must move it to the appropriate SharePoint site before the\
-    \ 60 days expire.  \n- There is no recovery after automatic deletion of the recordings."
+  - Employees must not paste Restricted data into Teams chat.
+  - Employees must not use Teams chat to approve payments or change bank details;
+    those approvals belong in the finance system of record.
+  expected_output: '- Employees must not paste Restricted data into Teams chat.
+
+    - Employees must not use Teams chat to approve payments or change bank details;
+    those approvals belong in the finance system of record.'
   domain: corpus
   source: corpus\documents\it-handbook\04-email-and-collaboration.md
   sources:
   - corpus\documents\it-handbook\04-email-and-collaboration.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\04-email-and-collaboration_c02
-  - corpus\documents\it-handbook\04-email-and-collaboration_c03
+  - corpus\documents\it-handbook\04-email-and-collaboration_c14
+  - corpus\documents\it-handbook\04-email-and-collaboration_c15
   context:
-  - 'If you receive a suspicious message, report it with the **Report Phish** button
-    in the Outlook ribbon. One click sends the message, with full headers, to the
-    security team and removes it from your mailbox. Do not forward suspicious mail
-    to colleagues to warn them — forwarding spreads the malicious content and strips
-    the headers the security team needs. Do not reply to the sender, and do not click
-    links to "check" whether they are real.
-
-
-    If you already clicked a link or entered credentials, treat it as a security incident:
-    call the IT Service Desk immediately at extension **4357** from a company phone
-    or +1 (562) 555-0134 from outside, and email `security@harborlinelogistics.com`.
-    Do not power off your computer unless instructed. Speed matters more than embarrassment;
-    a password reset in the first hour prevents most account takeovers.
-
+  - '# Chapter 4: Email and Collaboration
 
     ## 4.5 Microsoft Teams Meetings and Recordings
 
@@ -205,222 +83,41 @@
     — the meeting organizer must move it to the appropriate SharePoint site before
     the 60 days expire. There is no recovery after automatic deletion. Always announce
     when you start recording, and stop recording for portions of a meeting that discuss
-    individual performance, medical, or disciplinary matters.
+    individual performance, medical, or disciplinary matters.'
+  - '# Chapter 4: Email and Collaboration
+
+    ## 4.5 Microsoft Teams Meetings and Recordings
 
 
     Chat messages in Teams are business records subject to the same data-classification
     rules as email. Do not paste Restricted data into chat, and do not use Teams chat
     to approve payments or change bank details; those approvals belong in the finance
-    system of record.
-
-
-    ## 4.6 Shared Mailboxes
-
-
-    Shared mailboxes let a team work from one address — for example, a site operations
-    inbox or a customer service queue. A shared mailbox has its own 50 GB quota, does
-    not require a separate license for the people who access it, and keeps sent items
-    visible to the whole team when configured correctly.
-
-
-    To request a shared mailbox, submit a ticket at `https://help.harborlinelogistics.com`
-    with the requested address, the business purpose, the mailbox owner (a named manager,
-    not a team), and the list of people who need access. Access is granted to named
-    individuals only; when someone leaves the team, the owner must request their removal
-    within 5 business days. Owners review membership every 6 months when prompted
-    by IT. When an employee departs, their mailbox can be converted to a shared mailbox
-    for **90 days** at the manager''s request so the team can pick up ongoing threads;
-    after 90 days it is deleted unless Legal directs otherwise.
-
-
-    ## 4.7 Distribution Lists
-
-
-    Distribution lists (for example, `all-long-beach@harborlinelogistics.com`) are
-    maintained by IT from HR data, so site and department lists update automatically
-    when people join, move, or leave. You cannot edit these lists yourself. To request
-    a new list or a change to a manually maintained list, open a ticket at the portal
-    with the list name, owner, and membership. Lists with more than 100 recipients
-    are moderated: messages require approval from the list owner before delivery,
-    which prevents reply-all storms. Before sending to a large list, check whether
-    a Teams channel or a SharePoint news post would reach the right audience with
-    less noise, and always use BCC when emailing external recipients who should not
-    see each other''s addresses.
-
-
-    ## 4.8 Email Signature Standard
-
-
-    Every external-facing email must carry the standard Harborline signature. Set
-    it up once in Outlook under **Settings → Compose and reply → Email signature**:'
-  - '```
-
-    Firstname Lastname
-
-    Job Title | Department
-
-    Harborline Logistics
-
-    +1 (562) 555-01XX
-
-    firstname.lastname@harborlinelogistics.com
-
-    ```
-
-
-    Use your direct number or your site''s main number in place of the placeholder.
-    Do not add personal quotes, images, animated graphics, or social-media links.
-    The legal disclaimer footer is appended automatically by Microsoft 365 to outbound
-    mail; do not paste your own copy into the signature.
-
-
-    ## 4.9 Out-of-Office Rules
-
-
-    Turn on automatic replies whenever you will be away for one full business day
-    or longer. In Outlook, go to **Settings → General → Automatic replies**, set the
-    start and end times, and write separate internal and external messages. Your message
-    must state the dates you are away, whether you will read email during that time,
-    and the name and contact details of the colleague covering urgent matters. For
-    absences longer than five business days, also delegate your calendar to your cover
-    person and update your Teams status message. Do not put your home address, travel
-    itinerary, or personal phone number in the external message. When you return,
-    automatic replies turn off at the scheduled end time; if you return early, turn
-    them off manually so senders are not misled.'
+    system of record.'
 - id: c003
-  question: What are the steps to take if my badge fails to release print jobs, and
-    what is the procedure for reporting lost badges?
+  question: For executive or customer meetings, when should attendees join by laptop,
+    use a meeting room, or call 4357?
   expected_facts:
-  - Sign in on the MFP screen with your Harborline username and password if your badge
-    will not release jobs.
-  - Submit a ticket to have the badge re-registered after signing in.
-  - Report lost badges to the Service Desk on the same day to deactivate the old badge.
-  expected_output: '- Sign in on the MFP screen with your Harborline username and
-    password if your badge will not release jobs.
+  - If the meeting is starting now, join from your laptop.
+  - The context does not specify when to use a meeting room.
+  - If a room fails during a live executive or customer meeting, call extension 4357
+    and identify it as such.
+  expected_output: '- If the meeting is starting now, join from your laptop.
 
-    - Submit a ticket to have the badge re-registered after signing in.
+    - The context does not specify when to use a meeting room.
 
-    - Report lost badges to the Service Desk on the same day to deactivate the old
-    badge.'
+    - If a room fails during a live executive or customer meeting, call extension
+    4357 and identify it as such.'
   domain: corpus
   source: corpus\documents\it-handbook\15-warehouse-systems-and-printing.md
   sources:
   - corpus\documents\it-handbook\15-warehouse-systems-and-printing.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\15-warehouse-systems-and-printing_c02
-  - corpus\documents\it-handbook\15-warehouse-systems-and-printing_c03
+  - corpus\documents\it-handbook\15-warehouse-systems-and-printing_c20
   context:
-  - '1. Print as usual and choose your floor''s printer, for example `LB-A2-MFP01`
-    (Long Beach, Building A, floor 2). Company laptops have these installed; if yours
-    is missing, add it from Company Portal (Windows) or Self Service (Mac) without
-    admin rights.
-
-    2. The job is held in the PaperCut queue for up to 24 hours. Nothing prints yet.
-
-    3. Walk to any MFP on your site — jobs follow you, so a busy device is no obstacle.
-
-    4. Tap your employee badge on the reader on the front of the MFP. Your held jobs
-    appear on screen.
-
-    5. Select the job and press **Print**, or **Delete** for jobs you no longer need
-    (deleted jobs do not count against quota).
-
-    6. Collect your pages and tap **Log out**, or wait 60 seconds for the session
-    to clear.
-
-
-    If your badge will not release jobs, sign in on the MFP screen with your Harborline
-    username and password, then submit a ticket to have the badge re-registered. Report
-    lost badges to the Service Desk the same day so the old badge is deactivated.
-
-
-    **Scanning** uses the same devices: tap your badge, choose **Scan to Email** or
-    **Scan to OneDrive**. Scans of Restricted documents (customer contracts, pricing,
-    HR records, payment data) go to OneDrive or SharePoint with correct permissions,
-    never to a personal email address.
-
-
-    ## 15.5 Print Quotas and Color Printing
-
-
-    PaperCut tracks printing by user and department.
-
-
-    - **Monthly quota:** 500 black-and-white pages per employee per month, counted
-    at release. Most office staff use under 100 pages; the quota catches runaway jobs,
-    not normal work.
-
-    - **Color printing** costs roughly eight times a black-and-white page, so MFPs
-    default to black-and-white, double-sided. Selecting color in the print dialog
-    routes the job to your manager for one-click approval in PaperCut. Roles that
-    need color regularly, such as customer proposal teams, can request standing approval
-    through the portal with manager sign-off.
-
-    - **Quota increases** for a busy month are requested under **Request Something
-    → Printing → Quota Increase** with manager approval, granted one month at a time.
-
-    - **Jobs over 100 pages** go to the Long Beach print room or an approved external
-    vendor rather than tying up a floor MFP; the Service Desk can advise on turnaround.
-
-    - **Confidential output:** badge release protects pages, but still take every
-    sheet including misprints — misprints go in the locked shred bins beside each
-    MFP, never open recycling.
-
-
-    Managers receive department print reports monthly. Pages on your record that you
-    did not print should be reported; they can indicate a badge or account problem.
-
+  - '# Chapter 15: Warehouse Systems and Printing
 
     ## 15.6 Meeting Rooms: Booking and Teams Rooms Troubleshooting
-
-
-    Meeting rooms at all five sites book through Outlook and have Microsoft Teams
-    Rooms systems — room display, camera, microphone, and a table touch panel — plus
-    HDMI and USB-C cables and 1 Gbps wired network.
-
-
-    **Booking a room:**
-
-
-    1. In Outlook, create the meeting and use **Add a room** to search by site and
-    capacity, for example "LB-A2-204 · 8 seats · Teams Room."
-
-    2. Send the invitation. The room accepts automatically if free and declines if
-    booked; a decline means choose another room or time.
-
-    3. Recurring series book once; Outlook flags only the conflicting occurrence.
-
-    4. Cancel meetings you no longer need to release the room. A room empty 10 minutes
-    past its start may be used by others, though the booking owner keeps priority
-    on arrival.
-
-
-    **Joining and presenting:** tap **Join** on the panel for a scheduled Teams meeting
-    or **Meet now** for an ad-hoc call. Share your screen by joining from your laptop,
-    or plug in HDMI or USB-C and the display switches automatically. Teams recordings
-    are retained 60 days, then deleted unless moved to SharePoint.
-
-
-    **Troubleshooting, in order:**'
-  - '| Symptom | First checks |
-
-    |---|---|
-
-    | Panel shows no meeting or the wrong meeting | Confirm the invitation included
-    the room itself, not just people. Allow 2 minutes to sync after booking. |
-
-    | Remote participants cannot hear the room | Check panel mute and microphone selection
-    in meeting settings; reseat the USB-C cable if presenting wired. |
-
-    | Camera blank or frozen | Open the privacy shutter if fitted; end and rejoin
-    from the panel. |
-
-    | Display shows "No signal" | Try the other cable (HDMI vs. USB-C), wake the laptop,
-    select the table input on the display. |
-
-    | Panel dark or system offline | Check the panel power cable, then ticket it with
-    the room name. Do not move equipment between rooms. |
 
 
     If a meeting is starting now, join from your laptop, keep the meeting on time,
@@ -429,134 +126,24 @@
     or customer meeting, call extension 4357 and say so; the Service Desk treats it
     as P2.'
 - id: c004
-  question: What is the monthly limit for black-and-white printing pages per employee
-    in the company policy, and how is this limit tracked?
+  question: For live executive or customer meeting-room failures, which extension
+    should users call, and what Service Desk priority applies?
   expected_facts:
-  - The monthly limit for black-and-white printing pages per employee is 500 pages.
-  - This limit is tracked by PaperCut at the time of job release.
-  expected_output: '- The monthly limit for black-and-white printing pages per employee
-    is 500 pages.
-
-    - This limit is tracked by PaperCut at the time of job release.'
+  - Call extension 4357; the Service Desk treats live executive or customer meeting-room
+    failures as P2.
+  expected_output: '- Call extension 4357; the Service Desk treats live executive
+    or customer meeting-room failures as P2.'
   domain: corpus
   source: corpus\documents\it-handbook\15-warehouse-systems-and-printing.md
   sources:
   - corpus\documents\it-handbook\15-warehouse-systems-and-printing.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\15-warehouse-systems-and-printing_c02
-  - corpus\documents\it-handbook\15-warehouse-systems-and-printing_c03
+  - corpus\documents\it-handbook\15-warehouse-systems-and-printing_c20
   context:
-  - '1. Print as usual and choose your floor''s printer, for example `LB-A2-MFP01`
-    (Long Beach, Building A, floor 2). Company laptops have these installed; if yours
-    is missing, add it from Company Portal (Windows) or Self Service (Mac) without
-    admin rights.
-
-    2. The job is held in the PaperCut queue for up to 24 hours. Nothing prints yet.
-
-    3. Walk to any MFP on your site — jobs follow you, so a busy device is no obstacle.
-
-    4. Tap your employee badge on the reader on the front of the MFP. Your held jobs
-    appear on screen.
-
-    5. Select the job and press **Print**, or **Delete** for jobs you no longer need
-    (deleted jobs do not count against quota).
-
-    6. Collect your pages and tap **Log out**, or wait 60 seconds for the session
-    to clear.
-
-
-    If your badge will not release jobs, sign in on the MFP screen with your Harborline
-    username and password, then submit a ticket to have the badge re-registered. Report
-    lost badges to the Service Desk the same day so the old badge is deactivated.
-
-
-    **Scanning** uses the same devices: tap your badge, choose **Scan to Email** or
-    **Scan to OneDrive**. Scans of Restricted documents (customer contracts, pricing,
-    HR records, payment data) go to OneDrive or SharePoint with correct permissions,
-    never to a personal email address.
-
-
-    ## 15.5 Print Quotas and Color Printing
-
-
-    PaperCut tracks printing by user and department.
-
-
-    - **Monthly quota:** 500 black-and-white pages per employee per month, counted
-    at release. Most office staff use under 100 pages; the quota catches runaway jobs,
-    not normal work.
-
-    - **Color printing** costs roughly eight times a black-and-white page, so MFPs
-    default to black-and-white, double-sided. Selecting color in the print dialog
-    routes the job to your manager for one-click approval in PaperCut. Roles that
-    need color regularly, such as customer proposal teams, can request standing approval
-    through the portal with manager sign-off.
-
-    - **Quota increases** for a busy month are requested under **Request Something
-    → Printing → Quota Increase** with manager approval, granted one month at a time.
-
-    - **Jobs over 100 pages** go to the Long Beach print room or an approved external
-    vendor rather than tying up a floor MFP; the Service Desk can advise on turnaround.
-
-    - **Confidential output:** badge release protects pages, but still take every
-    sheet including misprints — misprints go in the locked shred bins beside each
-    MFP, never open recycling.
-
-
-    Managers receive department print reports monthly. Pages on your record that you
-    did not print should be reported; they can indicate a badge or account problem.
-
+  - '# Chapter 15: Warehouse Systems and Printing
 
     ## 15.6 Meeting Rooms: Booking and Teams Rooms Troubleshooting
-
-
-    Meeting rooms at all five sites book through Outlook and have Microsoft Teams
-    Rooms systems — room display, camera, microphone, and a table touch panel — plus
-    HDMI and USB-C cables and 1 Gbps wired network.
-
-
-    **Booking a room:**
-
-
-    1. In Outlook, create the meeting and use **Add a room** to search by site and
-    capacity, for example "LB-A2-204 · 8 seats · Teams Room."
-
-    2. Send the invitation. The room accepts automatically if free and declines if
-    booked; a decline means choose another room or time.
-
-    3. Recurring series book once; Outlook flags only the conflicting occurrence.
-
-    4. Cancel meetings you no longer need to release the room. A room empty 10 minutes
-    past its start may be used by others, though the booking owner keeps priority
-    on arrival.
-
-
-    **Joining and presenting:** tap **Join** on the panel for a scheduled Teams meeting
-    or **Meet now** for an ad-hoc call. Share your screen by joining from your laptop,
-    or plug in HDMI or USB-C and the display switches automatically. Teams recordings
-    are retained 60 days, then deleted unless moved to SharePoint.
-
-
-    **Troubleshooting, in order:**'
-  - '| Symptom | First checks |
-
-    |---|---|
-
-    | Panel shows no meeting or the wrong meeting | Confirm the invitation included
-    the room itself, not just people. Allow 2 minutes to sync after booking. |
-
-    | Remote participants cannot hear the room | Check panel mute and microphone selection
-    in meeting settings; reseat the USB-C cable if presenting wired. |
-
-    | Camera blank or frozen | Open the privacy shutter if fitted; end and rejoin
-    from the panel. |
-
-    | Display shows "No signal" | Try the other cable (HDMI vs. USB-C), wake the laptop,
-    select the table input on the display. |
-
-    | Panel dark or system offline | Check the panel power cable, then ticket it with
-    the room name. Do not move equipment between rooms. |
 
 
     If a meeting is starting now, join from your laptop, keep the meeting on time,
@@ -565,304 +152,183 @@
     or customer meeting, call extension 4357 and say so; the Service Desk treats it
     as P2.'
 - id: c005
-  question: When does Harborline conduct its disaster-recovery test, and what are
-    the specific RTO and RPO metrics associated with it?
+  question: According to the document corpus, why are customer pricing and contracts
+    classified as Restricted, and what safeguards apply to their storage, disclosure,
+    sharing, analysis, and inquiries?
   expected_facts:
-  - Harborline conducts its disaster-recovery test every October.
-  - The recovery time objective (RTO) is 8 hours.
-  - The recovery point objective (RPO) is 24 hours.
-  expected_output: '- Harborline conducts its disaster-recovery test every October.
+  - Customer pricing and contracts are Restricted because they are the commercial
+    heart of the business; competitors could use rate sheets to undercut lanes, and
+    customers could demand another customer’s rates.
+  - Store rate sheets, contracts, and amendments only in designated SharePoint libraries
+    with named-individual access—not in personal OneDrive folders, on desktops, or
+    in email.
+  - Never discuss one customer’s pricing with another customer or confirm or deny
+    another customer’s rates.
+  - Send a customer only their own contract or rate confirmation, using a secure link
+    to a verified contact; first check that the email domain matches the customer’s
+    known domain.
+  - Treat multi-customer analyses, including margin reports, lane profitability, and
+    bid models, as Restricted because aggregates can reveal strategy.
+  - Refer subpoenas, audit requests, or regulator inquiries about contract or pricing
+    data to your manager and Legal the same day; do not respond directly.
+  expected_output: '- Customer pricing and contracts are Restricted because they are
+    the commercial heart of the business; competitors could use rate sheets to undercut
+    lanes, and customers could demand another customer’s rates.
 
-    - The recovery time objective (RTO) is 8 hours.
+    - Store rate sheets, contracts, and amendments only in designated SharePoint libraries
+    with named-individual access—not in personal OneDrive folders, on desktops, or
+    in email.
 
-    - The recovery point objective (RPO) is 24 hours.'
+    - Never discuss one customer’s pricing with another customer or confirm or deny
+    another customer’s rates.
+
+    - Send a customer only their own contract or rate confirmation, using a secure
+    link to a verified contact; first check that the email domain matches the customer’s
+    known domain.
+
+    - Treat multi-customer analyses, including margin reports, lane profitability,
+    and bid models, as Restricted because aggregates can reveal strategy.
+
+    - Refer subpoenas, audit requests, or regulator inquiries about contract or pricing
+    data to your manager and Legal the same day; do not respond directly.'
   domain: corpus
-  source: corpus\documents\it-handbook\11-backup-and-disaster-recovery.md
+  source: corpus\documents\it-handbook\08-data-classification-and-handling.md
   sources:
-  - corpus\documents\it-handbook\11-backup-and-disaster-recovery.md
+  - corpus\documents\it-handbook\08-data-classification-and-handling.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\11-backup-and-disaster-recovery_c02
-  - corpus\documents\it-handbook\11-backup-and-disaster-recovery_c03
+  - corpus\documents\it-handbook\08-data-classification-and-handling_c12
+  - corpus\documents\it-handbook\08-data-classification-and-handling_c13
   context:
-  - 'Harborline runs a **disaster-recovery test every October**. IT simulates the
-    loss of tier-1 systems — for example, restoring the TMS and WMS into an isolated
-    environment from backup snapshots — and measures actual recovery time and data
-    loss against the 8-hour RTO and 24-hour RPO. Department representatives from Operations,
-    Finance, and Customer Service validate that restored systems contain correct,
-    usable data, not just that servers power on.
+  - '# Chapter 8: Data Classification and Handling
+
+    ## 8.3 Customer Pricing and Contract Data
 
 
-    Findings become the following year''s improvement plan. Production systems are
-    not taken down for the test, though employees may see test notifications or brief
-    maintenance windows.
+    Pricing and contracts are Restricted because they are the commercial heart of
+    the business: a competitor with our rate sheets can undercut every lane, and a
+    customer who learns another''s rate will demand the same.'
+  - '# Chapter 8: Data Classification and Handling
+
+    ## 8.3 Customer Pricing and Contract Data
 
 
-    ## 11.7 What Is NOT Backed Up
+    - Store rate sheets, contracts, and amendments only in designated SharePoint libraries
+    with named-individual access — not in personal OneDrive folders, on desktops,
+    or in email.
 
+    - Never discuss one customer''s pricing with another, or confirm or deny another
+    customer''s rates.
 
-    Understanding the gaps is as important as knowing the coverage. The following
-    are **not** backed up by Harborline:
+    - Send a customer their own contract or rate confirmation by secure link to a
+    verified contact; check the email domain matches the customer''s known domain
+    first.
 
+    - Multi-customer analysis — margin reports, lane profitability, bid models — is
+    Restricted even if individual inputs seem harmless, because the aggregate reveals
+    strategy.
 
-    | Location | Backed up? | Notes |
-
-    |---|---|---|
-
-    | Desktop, Documents, Pictures (OneDrive) | Yes — continuous, 30-day versions
-    | Recommended for all work files |
-
-    | SharePoint team sites | Yes — daily snapshots, 35 days | Recommended for shared
-    work |
-
-    | Laptop user profile (endpoint backup) | Yes — daily, 30 days | Restore via Service
-    Desk ticket |
-
-    | Local-only folders outside the user profile (e.g., C:\Temp, C:\Data) | **No**
-    | Never store the only copy of work here |
-
-    | Personal cloud drives (personal OneDrive, Google Drive, Dropbox) | **No** |
-    Also prohibited for Confidential and Restricted data |
-
-    | USB drives | **No** | USB storage is blocked by default; encrypted company USB
-    by exception only |
-
-    | Personal devices and home computers | **No** | Company data belongs on company
-    systems |
-
-    | Teams meeting recordings after 60 days | **No** | Deleted after 60 days unless
-    moved to SharePoint |
-
-    | Email deleted more than 30 days ago | **No** | Unless under legal hold |
-
-    | Browser bookmarks, local app caches, downloaded installers | **No** | Reinstall
-    from the approved software catalog |
-
-
-    If you are unsure whether a location is protected, ask the Service Desk before
-    you rely on it. The rule of thumb: if losing the laptop tonight would lose the
-    file, the file is in the wrong place.
-
-
-    ## 11.8 Ransomware and Security Incidents
-
-
-    Ransomware — software that encrypts files and demands payment — is the scenario
-    backups exist for. Defenses include CrowdStrike Falcon on all company devices,
-    Okta MFA, [EXTERNAL] email banners with the Outlook Report Phish button, and the
-    layered backups above, which let IT restore from a clean pre-attack copy. Harborline
-    does not pay ransoms as a recovery strategy.
-
-
-    If you suspect ransomware or any compromise — files renamed with strange extensions,
-    a ransom note on screen, or security warnings you do not recognize:
-
-
-    1. **Stop and disconnect.** Unplug the network cable and turn off Wi-Fi to keep
-    the infection from spreading. Do **not** power off the machine unless IT instructs
-    you to; a running machine preserves evidence.
-
-    2. **Report immediately** to the Service Desk at extension 4357 or +1 (562) 555-0134,
-    or email security@harborlinelogistics.com from a different device. Security incidents
-    are P1 Critical, with 24×7 on-call response.
-
-    3. Do not delete encrypted files, run cleanup tools, or attempt your own restore;
-    IT and the Security team will isolate the device, determine the scope, and restore
-    data from clean backups.
-
-    4. Write down what you observed and when, while it is fresh.
-
-
-    After an incident, IT restores affected files from OneDrive versions, endpoint
-    backups, or SharePoint snapshots taken before the infection, resets credentials
-    as needed, and confirms systems are clean before returning them to service.
-
-
-    ## 11.9 Summary'
-  - '| Layer | Frequency | Retention | How to restore |
-
-    |---|---|---|---|
-
-    | OneDrive Known Folder Move | Continuous | 30-day version history | Self-service
-    version restore |
-
-    | Endpoint (laptop) backup | Daily | 30 days | Service Desk ticket; typically
-    within 1 business day |
-
-    | SharePoint / server snapshots | Daily | 35 days | Service Desk ticket |
-
-    | Tier-1 disaster recovery | Tested each October | RTO 8 hours, RPO 24 hours |
-    Declared by IT leadership |
-
-
-    Save work in OneDrive or SharePoint, watch for sync errors, and report data loss
-    or suspected compromise immediately. The Service Desk at https://help.harborlinelogistics.com
-    and extension 4357 is your first call for every restore in this chapter.'
+    - Subpoenas, audit requests, or regulator inquiries about contract or pricing
+    data go to your manager and Legal the same day; do not respond directly.'
 - id: c006
-  question: What are the details of Harborline's backup policy regarding personal
-    devices and home computers, and what implications does this have for privacy,
-    security, and support?
+  question: According to the supplied documents, how should Restricted pricing and
+    contract data be stored, shared, analyzed, and escalated, and why?
   expected_facts:
-  - Personal devices and home computers are not backed up by Harborline.
-  - Company data must reside on company systems to ensure proper backup and security.
-  - Storing company data on personal devices poses privacy and security risks.
-  - Employees should not rely on personal devices for storing work-related files.
-  - The Service Desk should be consulted if there is uncertainty about data protection.
-  expected_output: '- Personal devices and home computers are not backed up by Harborline.
+  - Store rate sheets, contracts, and amendments only in designated SharePoint libraries
+    with access limited to named individuals—not in personal OneDrive folders, on
+    desktops, or in email.
+  - Share a customer’s own contract or rate confirmation by secure link to a verified
+    contact, after checking that the email domain matches the customer’s known domain.
+  - Never discuss or confirm or deny one customer’s pricing to another customer.
+  - Treat multi-customer analyses, including margin reports, lane profitability, and
+    bid models, as Restricted because aggregated data can reveal business strategy.
+  - Send subpoenas, audit requests, and regulator inquiries about pricing or contract
+    data to your manager and Legal the same day; do not respond directly.
+  - 'Pricing and contracts are Restricted because they are commercially sensitive:
+    competitors could use rate sheets to undercut lanes, and customers could use knowledge
+    of another customer’s rates to demand the same.'
+  expected_output: '- Store rate sheets, contracts, and amendments only in designated
+    SharePoint libraries with access limited to named individuals—not in personal
+    OneDrive folders, on desktops, or in email.
 
-    - Company data must reside on company systems to ensure proper backup and security.
+    - Share a customer’s own contract or rate confirmation by secure link to a verified
+    contact, after checking that the email domain matches the customer’s known domain.
 
-    - Storing company data on personal devices poses privacy and security risks.
+    - Never discuss or confirm or deny one customer’s pricing to another customer.
 
-    - Employees should not rely on personal devices for storing work-related files.
+    - Treat multi-customer analyses, including margin reports, lane profitability,
+    and bid models, as Restricted because aggregated data can reveal business strategy.
 
-    - The Service Desk should be consulted if there is uncertainty about data protection.'
+    - Send subpoenas, audit requests, and regulator inquiries about pricing or contract
+    data to your manager and Legal the same day; do not respond directly.
+
+    - Pricing and contracts are Restricted because they are commercially sensitive:
+    competitors could use rate sheets to undercut lanes, and customers could use knowledge
+    of another customer’s rates to demand the same.'
   domain: corpus
-  source: corpus\documents\it-handbook\11-backup-and-disaster-recovery.md
+  source: corpus\documents\it-handbook\08-data-classification-and-handling.md
   sources:
-  - corpus\documents\it-handbook\11-backup-and-disaster-recovery.md
+  - corpus\documents\it-handbook\08-data-classification-and-handling.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\11-backup-and-disaster-recovery_c02
-  - corpus\documents\it-handbook\11-backup-and-disaster-recovery_c03
+  - corpus\documents\it-handbook\08-data-classification-and-handling_c12
+  - corpus\documents\it-handbook\08-data-classification-and-handling_c13
   context:
-  - 'Harborline runs a **disaster-recovery test every October**. IT simulates the
-    loss of tier-1 systems — for example, restoring the TMS and WMS into an isolated
-    environment from backup snapshots — and measures actual recovery time and data
-    loss against the 8-hour RTO and 24-hour RPO. Department representatives from Operations,
-    Finance, and Customer Service validate that restored systems contain correct,
-    usable data, not just that servers power on.
+  - '# Chapter 8: Data Classification and Handling
+
+    ## 8.3 Customer Pricing and Contract Data
 
 
-    Findings become the following year''s improvement plan. Production systems are
-    not taken down for the test, though employees may see test notifications or brief
-    maintenance windows.
+    Pricing and contracts are Restricted because they are the commercial heart of
+    the business: a competitor with our rate sheets can undercut every lane, and a
+    customer who learns another''s rate will demand the same.'
+  - '# Chapter 8: Data Classification and Handling
+
+    ## 8.3 Customer Pricing and Contract Data
 
 
-    ## 11.7 What Is NOT Backed Up
+    - Store rate sheets, contracts, and amendments only in designated SharePoint libraries
+    with named-individual access — not in personal OneDrive folders, on desktops,
+    or in email.
 
+    - Never discuss one customer''s pricing with another, or confirm or deny another
+    customer''s rates.
 
-    Understanding the gaps is as important as knowing the coverage. The following
-    are **not** backed up by Harborline:
+    - Send a customer their own contract or rate confirmation by secure link to a
+    verified contact; check the email domain matches the customer''s known domain
+    first.
 
+    - Multi-customer analysis — margin reports, lane profitability, bid models — is
+    Restricted even if individual inputs seem harmless, because the aggregate reveals
+    strategy.
 
-    | Location | Backed up? | Notes |
-
-    |---|---|---|
-
-    | Desktop, Documents, Pictures (OneDrive) | Yes — continuous, 30-day versions
-    | Recommended for all work files |
-
-    | SharePoint team sites | Yes — daily snapshots, 35 days | Recommended for shared
-    work |
-
-    | Laptop user profile (endpoint backup) | Yes — daily, 30 days | Restore via Service
-    Desk ticket |
-
-    | Local-only folders outside the user profile (e.g., C:\Temp, C:\Data) | **No**
-    | Never store the only copy of work here |
-
-    | Personal cloud drives (personal OneDrive, Google Drive, Dropbox) | **No** |
-    Also prohibited for Confidential and Restricted data |
-
-    | USB drives | **No** | USB storage is blocked by default; encrypted company USB
-    by exception only |
-
-    | Personal devices and home computers | **No** | Company data belongs on company
-    systems |
-
-    | Teams meeting recordings after 60 days | **No** | Deleted after 60 days unless
-    moved to SharePoint |
-
-    | Email deleted more than 30 days ago | **No** | Unless under legal hold |
-
-    | Browser bookmarks, local app caches, downloaded installers | **No** | Reinstall
-    from the approved software catalog |
-
-
-    If you are unsure whether a location is protected, ask the Service Desk before
-    you rely on it. The rule of thumb: if losing the laptop tonight would lose the
-    file, the file is in the wrong place.
-
-
-    ## 11.8 Ransomware and Security Incidents
-
-
-    Ransomware — software that encrypts files and demands payment — is the scenario
-    backups exist for. Defenses include CrowdStrike Falcon on all company devices,
-    Okta MFA, [EXTERNAL] email banners with the Outlook Report Phish button, and the
-    layered backups above, which let IT restore from a clean pre-attack copy. Harborline
-    does not pay ransoms as a recovery strategy.
-
-
-    If you suspect ransomware or any compromise — files renamed with strange extensions,
-    a ransom note on screen, or security warnings you do not recognize:
-
-
-    1. **Stop and disconnect.** Unplug the network cable and turn off Wi-Fi to keep
-    the infection from spreading. Do **not** power off the machine unless IT instructs
-    you to; a running machine preserves evidence.
-
-    2. **Report immediately** to the Service Desk at extension 4357 or +1 (562) 555-0134,
-    or email security@harborlinelogistics.com from a different device. Security incidents
-    are P1 Critical, with 24×7 on-call response.
-
-    3. Do not delete encrypted files, run cleanup tools, or attempt your own restore;
-    IT and the Security team will isolate the device, determine the scope, and restore
-    data from clean backups.
-
-    4. Write down what you observed and when, while it is fresh.
-
-
-    After an incident, IT restores affected files from OneDrive versions, endpoint
-    backups, or SharePoint snapshots taken before the infection, resets credentials
-    as needed, and confirms systems are clean before returning them to service.
-
-
-    ## 11.9 Summary'
-  - '| Layer | Frequency | Retention | How to restore |
-
-    |---|---|---|---|
-
-    | OneDrive Known Folder Move | Continuous | 30-day version history | Self-service
-    version restore |
-
-    | Endpoint (laptop) backup | Daily | 30 days | Service Desk ticket; typically
-    within 1 business day |
-
-    | SharePoint / server snapshots | Daily | 35 days | Service Desk ticket |
-
-    | Tier-1 disaster recovery | Tested each October | RTO 8 hours, RPO 24 hours |
-    Declared by IT leadership |
-
-
-    Save work in OneDrive or SharePoint, watch for sync errors, and report data loss
-    or suspected compromise immediately. The Service Desk at https://help.harborlinelogistics.com
-    and extension 4357 is your first call for every restore in this chapter.'
+    - Subpoenas, audit requests, or regulator inquiries about contract or pricing
+    data go to your manager and Legal the same day; do not respond directly.'
 - id: c007
-  question: What are the operational hours and critical incident coverage details
-    for the Service Desk at Harborline Logistics?
+  question: How does Harborline’s service desk support 2,400 staff across five cities
+    and eight IT areas?
   expected_facts:
-  - 'The Service Desk is staffed during the following hours, Pacific Time:'
-  - 'Monday–Friday: 6:00 a.m. – 8:00 p.m.'
-  - 'Saturday: 8:00 a.m. – 4:00 p.m.'
-  - 'Sunday: Closed'
-  - 'Company holidays: Closed'
-  - Outside of staffed hours, tickets can still be submitted in the portal and will
-    be picked up when the Service Desk opens.
-  - P1 Critical incidents, which stop business operations or indicate a security breach,
-    are covered by an on-call engineer 24 hours a day, 7 days a week.
-  - To reach the on-call engineer for critical incidents, call extension 4357 or +1
-    (562) 555-0134 and follow the prompt for critical incidents.
-  expected_output: "- The Service Desk is staffed during the following hours, Pacific\
-    \ Time:\n  - Monday–Friday: 6:00 a.m. – 8:00 p.m.\n  - Saturday: 8:00 a.m. – 4:00\
-    \ p.m.\n  - Sunday: Closed\n  - Company holidays: Closed\n- Outside of staffed\
-    \ hours, tickets can still be submitted in the portal and will be picked up when\
-    \ the Service Desk opens.\n- P1 Critical incidents, which stop business operations\
-    \ or indicate a security breach, are covered by an on-call engineer 24 hours a\
-    \ day, 7 days a week.\n- To reach the on-call engineer for critical incidents,\
-    \ call extension 4357 or +1 (562) 555-0134 and follow the prompt for critical\
-    \ incidents."
+  - Harborline IT has 38 staff supporting 2,400 employees across Long Beach, Oakland,
+    Phoenix, Dallas, and Chicago.
+  - The Service Desk is the single point of contact for technology help, and routes
+    requests to the appropriate specialists.
+  - Employees can contact the Service Desk whether they work in an office, on a warehouse
+    floor, or from home.
+  - IT supports accounts and access; computers and peripherals; network and remote
+    access; email and collaboration; business applications; printing; security; and
+    backup and recovery.
+  expected_output: '- Harborline IT has 38 staff supporting 2,400 employees across
+    Long Beach, Oakland, Phoenix, Dallas, and Chicago.
+
+    - The Service Desk is the single point of contact for technology help, and routes
+    requests to the appropriate specialists.
+
+    - Employees can contact the Service Desk whether they work in an office, on a
+    warehouse floor, or from home.
+
+    - IT supports accounts and access; computers and peripherals; network and remote
+    access; email and collaboration; business applications; printing; security; and
+    backup and recovery.'
   domain: corpus
   source: corpus\documents\it-handbook\01-it-services-and-help-desk.md
   sources:
@@ -885,8 +351,8 @@
     Whether you work in an office, on a warehouse floor, or from home, the Service
     Desk is your single point of contact for technology help. You do not need to figure
     out which IT team owns a problem before asking — describe what you are experiencing
-    and we will route your request to the right specialists.
-
+    and we will route your request to the right specialists.'
+  - '# Chapter 1: IT Services and the Service Desk
 
     ## What IT Provides
 
@@ -913,216 +379,23 @@
     incident handling.
 
     - **Backup and recovery** — OneDrive backup of Desktop, Documents, and Pictures,
-    plus daily laptop backup retained 30 days.
-
-
-    If a technology issue is slowing down your work, it belongs with the Service Desk
-    — even if you are not sure it is "an IT problem."
-
-
-    ## How to Contact the Service Desk
-
-
-    There are three ways to reach us. Choose based on urgency.### 1. The Service Desk
-    Portal (Best for Most Requests)
-
-
-    The portal at **https://help.harborlinelogistics.com** is the fastest way to open
-    and track a ticket for anything that is not an emergency. The portal runs on ServiceNow
-    and lets you submit incidents and requests, browse the service catalog, search
-    the knowledge base, track ticket status, and add comments and screenshots.
-
-
-    Sign in with your Harborline account through Okta. Every ticket receives a ticket
-    number (for example, INC0012345 for incidents or REQ0012345 for requests). Keep
-    that number — quoting it when you call keeps all communication in one place.
-
-
-    ### 2. Phone (Best for Urgent Issues)
-
-
-    Call extension **4357** (HELP) from any company phone, or **+1 (562) 555-0134**
-    from outside the company or from a personal phone. Call — do not just open a portal
-    ticket — when work is stopped, when you suspect a security problem, or when a
-    device has been lost or stolen. Lost or stolen company devices must be reported
-    to the Service Desk within **1 hour** of discovery so we can remotely wipe the
-    device and protect company data.
-
-
-    ### 3. The Tech Bar (Walk-Up Help in Long Beach)
-
-
-    If you are at Long Beach headquarters, you can walk up to the Tech Bar in **Building
-    A, Room 112**, open **Monday through Friday, 9:00 a.m. to 4:00 p.m. PT**. The
-    Tech Bar is ideal for hardware problems, laptop swaps, and questions that are
-    easier to show than describe. Bring your laptop and its power adapter. For problems
-    taking longer than about 20 minutes, staff will log a ticket and may issue a loaner
-    laptop so you can keep working.
-
-
-    Employees at Oakland, Phoenix, Dallas, and Chicago should use the portal or phone;
-    hardware needing hands-on repair is shipped to Long Beach with a prepaid label
-    arranged by the Service Desk.
-
-
-    ## Service Desk Hours
-
-
-    The Service Desk is staffed during the following hours, Pacific Time:
-
-
-    | Day | Hours (PT) |
-
-    | --- | --- |
-
-    | Monday–Friday | 6:00 a.m. – 8:00 p.m. |
-
-    | Saturday | 8:00 a.m. – 4:00 p.m. |
-
-    | Sunday | Closed |
-
-    | Company holidays | Closed |'
-  - 'Outside these hours, you can still submit tickets in the portal, and they will
-    be picked up when the Service Desk opens. The one exception is a **P1 Critical
-    incident** — a problem that stops the business or a suspected security breach.
-    P1 incidents are covered by an on-call engineer **24 hours a day, 7 days a week**.
-    To reach the on-call engineer, call extension 4357 or +1 (562) 555-0134 and follow
-    the prompt for critical incidents. Do not use the on-call path for routine requests.
-
-
-    ## Ticket Priorities and Response Times
-
-
-    Every ticket is assigned a priority from P1 (most urgent) to P4 (least urgent),
-    based on business impact and urgency. The Service Desk manager, Marcus Lee, owns
-    these service level agreements (SLAs). Response time means a technician has picked
-    up your ticket and contacted you — not an automated acknowledgement email.
-
-
-    | Priority | Meaning | Examples | Response time | Resolution target |
-
-    | --- | --- | --- | --- | --- |
-
-    | **P1 Critical** | Business stopped, or security breach | Warehouse management
-    system down at a site; suspected ransomware; email down company-wide | 15 minutes
-    | Workaround within 4 hours; resolved within 1 business day |
-
-    | **P2 High** | Major function down, no workaround | You cannot sign in at all;
-    a department''s shared application is unavailable; a label-printing line is stopped
-    | 1 hour | 2 business days |
-
-    | **P3 Medium** | Degraded service, workaround exists | One application is slow
-    or erroring but you can still work; a single printer is down with another nearby
-    | 4 business hours | 5 business days |
-
-    | **P4 Low** | Request or how-to question | Software installation request; new
-    monitor; "how do I…" questions | 1 business day | 10 business days |
-
-
-    A few notes on how priorities work in practice:
-
-
-    - **Impact decides priority, not seniority.** A P1 is defined by business impact
-    — many people unable to work, operations stopped, or a security breach — regardless
-    of who reports it.
-
-    - **Security incidents are always urgent.** If you suspect compromise, call immediately
-    or email **security@harborlinelogistics.com**. Do not power off a suspected compromised
-    machine unless IT instructs you to.
-
-    - **Priorities can change.** If a problem gets worse or affects more people, reply
-    to your ticket or call and explain what changed.
-
-    - **SLA clocks run during Service Desk hours** for P2–P4 tickets. A P4 submitted
-    Friday evening has a one-business-day response target, so expect contact by Monday.
-
-
-    ## How to Write a Good Ticket
-
-
-    A complete ticket gets resolved faster, often on first contact. Include:
-
-
-    1. **A clear subject line.** "Outlook crashes when opening attachments" beats
-    "computer problem."
-
-    2. **What you were trying to do** and the exact steps that lead to the problem.
-
-    3. **The exact error message**, copied as text or attached as a screenshot.
-
-    4. **When it started** and whether it ever worked before. "Broke after Tuesday''s
-    update" is valuable.
-
-    5. **Scope:** only you, your team, or everyone? Other devices or only this one?
-
-    6. **Your device and location:** laptop model or asset tag, building and room,
-    or "working from home." For warehouse issues, include the site and equipment involved,
-    such as a scanner or label printer.
-
-    7. **Business impact:** what work is blocked and any deadline, so we can set the
-    right priority.
-
-    8. **The best way to reach you**, especially if you are traveling or working shifts.
-
-
-    Please open **one ticket per issue**. Bundling three unrelated problems into one
-    ticket slows all three down.
-
-
-    ## What Happens After You Submit a Ticket
-
-
-    You will receive an email confirmation with your ticket number. A technician is
-    assigned based on priority and specialty, and you can follow progress or add information
-    in the portal — replying to the ticket email also adds your message to the ticket.'
+    plus daily laptop backup retained 30 days.'
 - id: c008
-  question: What specific technology challenges can the Service Desk address beyond
-    traditional IT issues?
+  question: How does Harborline’s single Service Desk route employees’ requests across
+    its IT services and locations?
   expected_facts:
-  - The Service Desk can assist with accounts and access issues, including Harborline
-    accounts, Okta single sign-on, passwords, and MFA.
-  - It provides support for computers and peripherals, such as laptops, docks, monitors,
-    keyboards, and mice.
-  - The Service Desk addresses network and remote access problems, including office
-    Wi-Fi, wired connections, and GlobalProtect VPN.
-  - It offers help with email and collaboration tools, specifically Microsoft 365
-    applications like Outlook, Teams, OneDrive, and SharePoint.
-  - The Service Desk supports business applications, including the approved software
-    catalog and systems for freight, warehousing, finance, and HR.
-  - It manages printing issues related to floor multifunction printers using PaperCut
-    for badge release.
-  - The Service Desk handles security concerns, including endpoint protection with
-    CrowdStrike Falcon, phishing responses, and incident handling.
-  - It provides backup and recovery solutions, such as OneDrive backup for Desktop,
-    Documents, and Pictures, along with daily laptop backups retained for 30 days.
-  - The Service Desk can assist with technology issues that may not be clearly defined
-    as IT problems, ensuring all technology-related challenges are addressed.
-  expected_output: '- The Service Desk can assist with accounts and access issues,
-    including Harborline accounts, Okta single sign-on, passwords, and MFA.
+  - Employees can contact the Service Desk without identifying which IT team owns
+    the issue; they describe what they are experiencing.
+  - The Service Desk routes each request to the appropriate specialists.
+  - It supports employees across Harborline’s headquarters and locations in Long Beach,
+    Oakland, Phoenix, Dallas, and Chicago.
+  expected_output: '- Employees can contact the Service Desk without identifying which
+    IT team owns the issue; they describe what they are experiencing.
 
-    - It provides support for computers and peripherals, such as laptops, docks, monitors,
-    keyboards, and mice.
+    - The Service Desk routes each request to the appropriate specialists.
 
-    - The Service Desk addresses network and remote access problems, including office
-    Wi-Fi, wired connections, and GlobalProtect VPN.
-
-    - It offers help with email and collaboration tools, specifically Microsoft 365
-    applications like Outlook, Teams, OneDrive, and SharePoint.
-
-    - The Service Desk supports business applications, including the approved software
-    catalog and systems for freight, warehousing, finance, and HR.
-
-    - It manages printing issues related to floor multifunction printers using PaperCut
-    for badge release.
-
-    - The Service Desk handles security concerns, including endpoint protection with
-    CrowdStrike Falcon, phishing responses, and incident handling.
-
-    - It provides backup and recovery solutions, such as OneDrive backup for Desktop,
-    Documents, and Pictures, along with daily laptop backups retained for 30 days.
-
-    - The Service Desk can assist with technology issues that may not be clearly defined
-    as IT problems, ensuring all technology-related challenges are addressed.'
+    - It supports employees across Harborline’s headquarters and locations in Long
+    Beach, Oakland, Phoenix, Dallas, and Chicago.'
   domain: corpus
   source: corpus\documents\it-handbook\01-it-services-and-help-desk.md
   sources:
@@ -1145,8 +418,8 @@
     Whether you work in an office, on a warehouse floor, or from home, the Service
     Desk is your single point of contact for technology help. You do not need to figure
     out which IT team owns a problem before asking — describe what you are experiencing
-    and we will route your request to the right specialists.
-
+    and we will route your request to the right specialists.'
+  - '# Chapter 1: IT Services and the Service Desk
 
     ## What IT Provides
 
@@ -1173,578 +446,111 @@
     incident handling.
 
     - **Backup and recovery** — OneDrive backup of Desktop, Documents, and Pictures,
-    plus daily laptop backup retained 30 days.
-
-
-    If a technology issue is slowing down your work, it belongs with the Service Desk
-    — even if you are not sure it is "an IT problem."
-
-
-    ## How to Contact the Service Desk
-
-
-    There are three ways to reach us. Choose based on urgency.### 1. The Service Desk
-    Portal (Best for Most Requests)
-
-
-    The portal at **https://help.harborlinelogistics.com** is the fastest way to open
-    and track a ticket for anything that is not an emergency. The portal runs on ServiceNow
-    and lets you submit incidents and requests, browse the service catalog, search
-    the knowledge base, track ticket status, and add comments and screenshots.
-
-
-    Sign in with your Harborline account through Okta. Every ticket receives a ticket
-    number (for example, INC0012345 for incidents or REQ0012345 for requests). Keep
-    that number — quoting it when you call keeps all communication in one place.
-
-
-    ### 2. Phone (Best for Urgent Issues)
-
-
-    Call extension **4357** (HELP) from any company phone, or **+1 (562) 555-0134**
-    from outside the company or from a personal phone. Call — do not just open a portal
-    ticket — when work is stopped, when you suspect a security problem, or when a
-    device has been lost or stolen. Lost or stolen company devices must be reported
-    to the Service Desk within **1 hour** of discovery so we can remotely wipe the
-    device and protect company data.
-
-
-    ### 3. The Tech Bar (Walk-Up Help in Long Beach)
-
-
-    If you are at Long Beach headquarters, you can walk up to the Tech Bar in **Building
-    A, Room 112**, open **Monday through Friday, 9:00 a.m. to 4:00 p.m. PT**. The
-    Tech Bar is ideal for hardware problems, laptop swaps, and questions that are
-    easier to show than describe. Bring your laptop and its power adapter. For problems
-    taking longer than about 20 minutes, staff will log a ticket and may issue a loaner
-    laptop so you can keep working.
-
-
-    Employees at Oakland, Phoenix, Dallas, and Chicago should use the portal or phone;
-    hardware needing hands-on repair is shipped to Long Beach with a prepaid label
-    arranged by the Service Desk.
-
-
-    ## Service Desk Hours
-
-
-    The Service Desk is staffed during the following hours, Pacific Time:
-
-
-    | Day | Hours (PT) |
-
-    | --- | --- |
-
-    | Monday–Friday | 6:00 a.m. – 8:00 p.m. |
-
-    | Saturday | 8:00 a.m. – 4:00 p.m. |
-
-    | Sunday | Closed |
-
-    | Company holidays | Closed |'
-  - 'Outside these hours, you can still submit tickets in the portal, and they will
-    be picked up when the Service Desk opens. The one exception is a **P1 Critical
-    incident** — a problem that stops the business or a suspected security breach.
-    P1 incidents are covered by an on-call engineer **24 hours a day, 7 days a week**.
-    To reach the on-call engineer, call extension 4357 or +1 (562) 555-0134 and follow
-    the prompt for critical incidents. Do not use the on-call path for routine requests.
-
-
-    ## Ticket Priorities and Response Times
-
-
-    Every ticket is assigned a priority from P1 (most urgent) to P4 (least urgent),
-    based on business impact and urgency. The Service Desk manager, Marcus Lee, owns
-    these service level agreements (SLAs). Response time means a technician has picked
-    up your ticket and contacted you — not an automated acknowledgement email.
-
-
-    | Priority | Meaning | Examples | Response time | Resolution target |
-
-    | --- | --- | --- | --- | --- |
-
-    | **P1 Critical** | Business stopped, or security breach | Warehouse management
-    system down at a site; suspected ransomware; email down company-wide | 15 minutes
-    | Workaround within 4 hours; resolved within 1 business day |
-
-    | **P2 High** | Major function down, no workaround | You cannot sign in at all;
-    a department''s shared application is unavailable; a label-printing line is stopped
-    | 1 hour | 2 business days |
-
-    | **P3 Medium** | Degraded service, workaround exists | One application is slow
-    or erroring but you can still work; a single printer is down with another nearby
-    | 4 business hours | 5 business days |
-
-    | **P4 Low** | Request or how-to question | Software installation request; new
-    monitor; "how do I…" questions | 1 business day | 10 business days |
-
-
-    A few notes on how priorities work in practice:
-
-
-    - **Impact decides priority, not seniority.** A P1 is defined by business impact
-    — many people unable to work, operations stopped, or a security breach — regardless
-    of who reports it.
-
-    - **Security incidents are always urgent.** If you suspect compromise, call immediately
-    or email **security@harborlinelogistics.com**. Do not power off a suspected compromised
-    machine unless IT instructs you to.
-
-    - **Priorities can change.** If a problem gets worse or affects more people, reply
-    to your ticket or call and explain what changed.
-
-    - **SLA clocks run during Service Desk hours** for P2–P4 tickets. A P4 submitted
-    Friday evening has a one-business-day response target, so expect contact by Monday.
-
-
-    ## How to Write a Good Ticket
-
-
-    A complete ticket gets resolved faster, often on first contact. Include:
-
-
-    1. **A clear subject line.** "Outlook crashes when opening attachments" beats
-    "computer problem."
-
-    2. **What you were trying to do** and the exact steps that lead to the problem.
-
-    3. **The exact error message**, copied as text or attached as a screenshot.
-
-    4. **When it started** and whether it ever worked before. "Broke after Tuesday''s
-    update" is valuable.
-
-    5. **Scope:** only you, your team, or everyone? Other devices or only this one?
-
-    6. **Your device and location:** laptop model or asset tag, building and room,
-    or "working from home." For warehouse issues, include the site and equipment involved,
-    such as a scanner or label printer.
-
-    7. **Business impact:** what work is blocked and any deadline, so we can set the
-    right priority.
-
-    8. **The best way to reach you**, especially if you are traveling or working shifts.
-
-
-    Please open **one ticket per issue**. Bundling three unrelated problems into one
-    ticket slows all three down.
-
-
-    ## What Happens After You Submit a Ticket
-
-
-    You will receive an email confirmation with your ticket number. A technician is
-    assigned based on priority and specialty, and you can follow progress or add information
-    in the portal — replying to the ticket email also adds your message to the ticket.'
+    plus daily laptop backup retained 30 days.'
 - id: c009
-  question: What are the four classification levels outlined in Chapter 8 of the Harborline
-    Logistics handbook, and can you provide examples for each level?
+  question: How do managers request phones in ServiceNow, receive or replace them,
+    and what is the phone refresh cycle?
   expected_facts:
-  - '**Public**: Approved for release outside Harborline; disclosure causes no harm.'
-  - 'Examples: Marketing materials, press releases, website content, job postings,
-    published service descriptions.'
-  - '**Internal**: For employees and authorized contractors; disclosure would be embarrassing
-    or mildly harmful.'
-  - 'Examples: Internal procedures, org charts, shift schedules, meeting notes without
-    customer details, this handbook.'
-  - '**Confidential**: Sensitive business information; disclosure would cause significant
-    competitive or operational harm.'
-  - 'Examples: Shipment volumes by lane, warehouse capacity plans, vendor negotiations,
-    unpublished financial summaries, security procedures.'
-  - '**Restricted**: The most sensitive data Harborline holds; disclosure causes severe
-    harm and may breach contracts or law.'
-  - 'Examples: Customer contracts, customer pricing and rate sheets, HR records, payment
-    data, bank details, passwords and keys.'
-  expected_output: "- **Public**: Approved for release outside Harborline; disclosure\
-    \ causes no harm.  \n  Examples: Marketing materials, press releases, website\
-    \ content, job postings, published service descriptions.  \n- **Internal**: For\
-    \ employees and authorized contractors; disclosure would be embarrassing or mildly\
-    \ harmful.  \n  Examples: Internal procedures, org charts, shift schedules, meeting\
-    \ notes without customer details, this handbook.  \n- **Confidential**: Sensitive\
-    \ business information; disclosure would cause significant competitive or operational\
-    \ harm.  \n  Examples: Shipment volumes by lane, warehouse capacity plans, vendor\
-    \ negotiations, unpublished financial summaries, security procedures.  \n- **Restricted**:\
-    \ The most sensitive data Harborline holds; disclosure causes severe harm and\
-    \ may breach contracts or law.  \n  Examples: Customer contracts, customer pricing\
-    \ and rate sheets, HR records, payment data, bank details, passwords and keys."
+  - Managers request phones in ServiceNow under **Request Something → Mobile Phone**
+    and state the business need.
+  - Approved phones are shipped activated or picked up at the Tech Bar in Long Beach
+    Building A, Room 112, Monday–Friday, 9:00 a.m.–4:00 p.m. PT.
+  - Broken phones are exchanged through the Service Desk.
+  - Phones refresh on a 3-year cycle.
+  expected_output: '- Managers request phones in ServiceNow under **Request Something
+    → Mobile Phone** and state the business need.
+
+    - Approved phones are shipped activated or picked up at the Tech Bar in Long Beach
+    Building A, Room 112, Monday–Friday, 9:00 a.m.–4:00 p.m. PT.
+
+    - Broken phones are exchanged through the Service Desk.
+
+    - Phones refresh on a 3-year cycle.'
   domain: corpus
-  source: corpus\documents\it-handbook\08-data-classification-and-handling.md
+  source: corpus\documents\it-handbook\12-mobile-and-byod.md
   sources:
-  - corpus\documents\it-handbook\08-data-classification-and-handling.md
+  - corpus\documents\it-handbook\12-mobile-and-byod.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\08-data-classification-and-handling_c00
-  - corpus\documents\it-handbook\08-data-classification-and-handling_c01
+  - corpus\documents\it-handbook\12-mobile-and-byod_c04
+  - corpus\documents\it-handbook\12-mobile-and-byod_c05
   context:
-  - '# Chapter 8: Data Classification and Handling
+  - '# Chapter 12: Mobile Devices and BYOD
+
+    ## 12.2 Company Phones: Eligibility and Management
+
+    ### 12.2.3 Requesting, replacing, and refreshing
 
 
-    Harborline Logistics handles everything from public marketing material to customer
-    pricing, signed contracts, HR records, and payment information. Treating it all
-    the same would either over-protect harmless information or under-protect data
-    that could seriously damage our customers, employees, and business. This chapter
-    defines Harborline''s four classification levels and the handling rules for each.
-    Everyone is responsible for classifying data they create or receive and handling
-    it at the correct level.
+    Managers request phones in ServiceNow under **Request Something → Mobile Phone**,
+    stating the business need. Approved phones ship activated or are picked up at
+    the Tech Bar (Long Beach Building A, Room 112, Monday–Friday 9:00 a.m.–4:00 p.m.
+    PT), refresh on a 3-year cycle, and are exchanged through the Service Desk if
+    broken.'
+  - '# Chapter 12: Mobile Devices and BYOD
+
+    ## 12.3 BYOD: Using Your Personal Phone for Work
+
+    ### 12.3.1 Who may enroll
 
 
-    When unsure, classify at the **higher** level and ask. The IT Service Desk (extension
-    **4357**, +1 (562) 555-0134 from outside, https://help.harborlinelogistics.com)
-    and security@harborlinelogistics.com can help you decide.
-
-
-    ## 8.1 The Four Classification Levels
-
-
-    | Level | Definition | Examples |
-
-    |---|---|---|
-
-    | **Public** | Approved for release outside Harborline; disclosure causes no harm
-    | Marketing materials, press releases, website content, job postings, published
-    service descriptions |
-
-    | **Internal** | For employees and authorized contractors; disclosure would be
-    embarrassing or mildly harmful | Internal procedures, org charts, shift schedules,
-    meeting notes without customer details, this handbook |
-
-    | **Confidential** | Sensitive business information; disclosure would cause significant
-    competitive or operational harm | Shipment volumes by lane, warehouse capacity
-    plans, vendor negotiations, unpublished financial summaries, security procedures
-    |
-
-    | **Restricted** | The most sensitive data Harborline holds; disclosure causes
-    severe harm and may breach contracts or law | Customer contracts, customer pricing
-    and rate sheets, HR records, payment data, bank details, passwords and keys |
-
-
-    Rules of thumb:
-
-
-    - **Customer pricing and contracts are always Restricted.** One rate sheet reveals
-    what a customer pays; all of them reveal our pricing strategy. Signed contracts,
-    amendments, and negotiation email threads are Restricted.
-
-    - **HR records are always Restricted:** personnel files, performance reviews,
-    compensation, disciplinary records, medical or accommodation documentation, background-check
-    results.
-
-    - **Payment data is always Restricted:** bank account numbers, wire instructions,
-    card numbers, payment approvals. Harborline systems must never store full credit
-    card numbers; if a customer emails one, do not forward it — contact security@harborlinelogistics.com.
-
-    - **Aggregates raise the level.** One shipment record may be Internal; a year
-    of shipments for one customer reveals their supply chain and becomes Confidential
-    or Restricted.
-
-    - **Mixed data takes the highest level.** A presentation with one pricing slide
-    is a Restricted presentation.
-
-
-    ## 8.2 Handling Rules by Level
-
-
-    | Handling area | Public | Internal | Confidential | Restricted |
-
-    |---|---|---|---|---|
-
-    | Storage | Any approved system | Harborline systems only | Harborline systems
-    with access control | Encrypted at rest, need-to-know access only |
-
-    | Sharing internally | Anyone | Employees, authorized contractors | Named people/groups
-    with business need | Named individuals, data-owner approved |
-
-    | Emailing externally | Allowed | Manager approval | Secure link; manager approval
-    | Secure link only; data-owner approval; never plain attachment |
-
-    | Personal email/cloud | Allowed | Prohibited | Prohibited | Prohibited |
-
-    | USB drives | Allowed | Encrypted company drive only | Encrypted company drive
-    only | Prohibited without written IT security approval |
-
-    | Printing | Allowed | Collect promptly | Badge release; collect immediately |
-    Badge release; collect immediately |
-
-    | Disposal | Recycling | Recycling | Secure shredding bins | Secure shredding
-    bins |
-
-
-    ### Storage'
-  - 'Store Harborline data only in approved systems: Microsoft 365 (Outlook, Teams,
-    OneDrive, SharePoint) and business applications reached through Okta single sign-on.
-    OneDrive Known Folder Move continuously backs up Desktop, Documents, and Pictures
-    with 30 days of version history; files elsewhere on your laptop may not be backed
-    up. Confidential and Restricted data belongs in access-controlled locations —
-    a SharePoint site limited to those who need it — never broadly shared folders.
-    Restricted data must be **encrypted at rest**, which approved Harborline cloud
-    systems provide automatically; personal cloud storage is prohibited partly because
-    IT cannot verify its encryption or access controls. Never store Confidential or
-    Restricted data on warehouse RF scanners, label printers, or shared warehouse
-    workstations on the isolated Harborline-OT network.
-
-
-    ### Sharing
-
-
-    Share with the smallest audience that can do the work. For OneDrive and SharePoint
-    links, choose specific people rather than "anyone in the company" for Confidential
-    data, and named individuals only for Restricted data. Review permissions when
-    people change roles; departing employees lose access at the end of their last
-    working day, but links they created may persist, so data owners audit shared folders
-    quarterly. Contractors reach only approved systems through vpn-contractors.harborlinelogistics.com,
-    and their accounts expire every **90 days** unless a sponsor renews them. Never
-    share Confidential or Restricted data with a contractor outside their approved
-    systems.
-
-
-    ### Emailing
-
-
-    Email is easy to misaddress and hard to retract:
-
-
-    - **Check recipients before sending**, especially autocomplete suggestions. A
-    rate sheet sent to the wrong customer is a Restricted-data incident — report it
-    immediately to security@harborlinelogistics.com.
-
-    - **Attachments are limited to 35 MB.** Use OneDrive sharing links for larger
-    files; links can be revoked, attachments cannot.
-
-    - **External mail carries an [EXTERNAL] banner.** On external threads containing
-    pricing or contract terms, confirm every recipient belongs there before replying.
-
-    - **Restricted data goes by secure link with data-owner approval, never as a plain
-    attachment, and never to a personal address** — including your own.
-
-    - **Retention:** mailbox quota is 50 GB, mail archives after 2 years, deleted
-    items are kept 30 days. Legal hold overrides deletion; if notified of a hold,
-    preserve everything it covers.
-
-
-    ### Printing
-
-
-    Use floor multifunction printers with PaperCut badge release — documents print
-    only when you tap your badge, so Confidential and Restricted pages never sit in
-    an output tray. Personal printers are not supported. Collect printouts immediately,
-    lock paper copies away overnight, and never leave Restricted documents in warehouse
-    offices or conference rooms. If a printer jams mid-job on Restricted material,
-    stay until every page is accounted for; report missing pages to the Service Desk.
-
-
-    ### Disposal and secure deletion
-
-
-    - **Paper:** Internal documents may be recycled. Confidential and Restricted paper
-    goes in **secure shredding bins** near printers at Long Beach, Oakland, Phoenix,
-    Dallas, and Chicago — never ordinary trash or recycling, including at home.
-
-    - **Electronic files:** deleting moves a file to a recycle bin; it is not gone.
-    For Confidential or Restricted data that must be destroyed, delete the primary
-    copy, empty the recycle bin, and check shared copies and sent attachments. OneDrive
-    keeps versions for 30 days; if a Restricted file was over-shared, ask IT to purge
-    versions and revoke links.
-
-    - **Devices:** IT wipes laptops and phones at refresh (standard cycle 4 years)
-    or return. Never sell, donate, or discard a company device yourself. Report lost
-    or stolen devices within **1 hour** so IT can remote-wipe them.
-
-
-    ## 8.3 Customer Pricing and Contract Data'
+    Any employee may request BYOD for email and Teams on a personal iPhone or Android
+    phone, with manager approval. Roles handling Restricted data on mobile need a
+    Security exception or use company phones; contractors are not stipend-eligible.
+    Your phone must run a supported OS, have a screen lock, and not be jailbroken
+    or rooted; non-compliant phones lose company-data access until fixed.'
 - id: c010
-  question: What is the classification level for customer pricing and contracts according
-    to Harborline's data handling rules?
+  question: According to the BYOD policy, who may enroll personal devices for email
+    and Teams, what approvals and device requirements apply, and what restrictions
+    apply to Restricted data and contractors?
   expected_facts:
-  - Customer pricing is classified as Restricted.
-  - Signed contracts are classified as Restricted.
-  - Disclosure of customer pricing and contracts causes severe harm and may breach
-    contracts or law.
-  expected_output: '- Customer pricing is classified as Restricted.
+  - Any employee may enroll a personal iPhone or Android phone for email and Teams
+    with manager approval.
+  - The phone must run a supported OS, have a screen lock, and not be jailbroken or
+    rooted.
+  - Employees handling Restricted data on mobile need a Security exception or must
+    use a company phone.
+  - Contractors are not stipend-eligible.
+  expected_output: '- Any employee may enroll a personal iPhone or Android phone for
+    email and Teams with manager approval.
 
-    - Signed contracts are classified as Restricted.
+    - The phone must run a supported OS, have a screen lock, and not be jailbroken
+    or rooted.
 
-    - Disclosure of customer pricing and contracts causes severe harm and may breach
-    contracts or law.'
+    - Employees handling Restricted data on mobile need a Security exception or must
+    use a company phone.
+
+    - Contractors are not stipend-eligible.'
   domain: corpus
-  source: corpus\documents\it-handbook\08-data-classification-and-handling.md
+  source: corpus\documents\it-handbook\12-mobile-and-byod.md
   sources:
-  - corpus\documents\it-handbook\08-data-classification-and-handling.md
+  - corpus\documents\it-handbook\12-mobile-and-byod.md
   pages: []
   chunk_ids:
-  - corpus\documents\it-handbook\08-data-classification-and-handling_c00
-  - corpus\documents\it-handbook\08-data-classification-and-handling_c01
+  - corpus\documents\it-handbook\12-mobile-and-byod_c04
+  - corpus\documents\it-handbook\12-mobile-and-byod_c05
   context:
-  - '# Chapter 8: Data Classification and Handling
+  - '# Chapter 12: Mobile Devices and BYOD
+
+    ## 12.2 Company Phones: Eligibility and Management
+
+    ### 12.2.3 Requesting, replacing, and refreshing
 
 
-    Harborline Logistics handles everything from public marketing material to customer
-    pricing, signed contracts, HR records, and payment information. Treating it all
-    the same would either over-protect harmless information or under-protect data
-    that could seriously damage our customers, employees, and business. This chapter
-    defines Harborline''s four classification levels and the handling rules for each.
-    Everyone is responsible for classifying data they create or receive and handling
-    it at the correct level.
+    Managers request phones in ServiceNow under **Request Something → Mobile Phone**,
+    stating the business need. Approved phones ship activated or are picked up at
+    the Tech Bar (Long Beach Building A, Room 112, Monday–Friday 9:00 a.m.–4:00 p.m.
+    PT), refresh on a 3-year cycle, and are exchanged through the Service Desk if
+    broken.'
+  - '# Chapter 12: Mobile Devices and BYOD
+
+    ## 12.3 BYOD: Using Your Personal Phone for Work
+
+    ### 12.3.1 Who may enroll
 
 
-    When unsure, classify at the **higher** level and ask. The IT Service Desk (extension
-    **4357**, +1 (562) 555-0134 from outside, https://help.harborlinelogistics.com)
-    and security@harborlinelogistics.com can help you decide.
-
-
-    ## 8.1 The Four Classification Levels
-
-
-    | Level | Definition | Examples |
-
-    |---|---|---|
-
-    | **Public** | Approved for release outside Harborline; disclosure causes no harm
-    | Marketing materials, press releases, website content, job postings, published
-    service descriptions |
-
-    | **Internal** | For employees and authorized contractors; disclosure would be
-    embarrassing or mildly harmful | Internal procedures, org charts, shift schedules,
-    meeting notes without customer details, this handbook |
-
-    | **Confidential** | Sensitive business information; disclosure would cause significant
-    competitive or operational harm | Shipment volumes by lane, warehouse capacity
-    plans, vendor negotiations, unpublished financial summaries, security procedures
-    |
-
-    | **Restricted** | The most sensitive data Harborline holds; disclosure causes
-    severe harm and may breach contracts or law | Customer contracts, customer pricing
-    and rate sheets, HR records, payment data, bank details, passwords and keys |
-
-
-    Rules of thumb:
-
-
-    - **Customer pricing and contracts are always Restricted.** One rate sheet reveals
-    what a customer pays; all of them reveal our pricing strategy. Signed contracts,
-    amendments, and negotiation email threads are Restricted.
-
-    - **HR records are always Restricted:** personnel files, performance reviews,
-    compensation, disciplinary records, medical or accommodation documentation, background-check
-    results.
-
-    - **Payment data is always Restricted:** bank account numbers, wire instructions,
-    card numbers, payment approvals. Harborline systems must never store full credit
-    card numbers; if a customer emails one, do not forward it — contact security@harborlinelogistics.com.
-
-    - **Aggregates raise the level.** One shipment record may be Internal; a year
-    of shipments for one customer reveals their supply chain and becomes Confidential
-    or Restricted.
-
-    - **Mixed data takes the highest level.** A presentation with one pricing slide
-    is a Restricted presentation.
-
-
-    ## 8.2 Handling Rules by Level
-
-
-    | Handling area | Public | Internal | Confidential | Restricted |
-
-    |---|---|---|---|---|
-
-    | Storage | Any approved system | Harborline systems only | Harborline systems
-    with access control | Encrypted at rest, need-to-know access only |
-
-    | Sharing internally | Anyone | Employees, authorized contractors | Named people/groups
-    with business need | Named individuals, data-owner approved |
-
-    | Emailing externally | Allowed | Manager approval | Secure link; manager approval
-    | Secure link only; data-owner approval; never plain attachment |
-
-    | Personal email/cloud | Allowed | Prohibited | Prohibited | Prohibited |
-
-    | USB drives | Allowed | Encrypted company drive only | Encrypted company drive
-    only | Prohibited without written IT security approval |
-
-    | Printing | Allowed | Collect promptly | Badge release; collect immediately |
-    Badge release; collect immediately |
-
-    | Disposal | Recycling | Recycling | Secure shredding bins | Secure shredding
-    bins |
-
-
-    ### Storage'
-  - 'Store Harborline data only in approved systems: Microsoft 365 (Outlook, Teams,
-    OneDrive, SharePoint) and business applications reached through Okta single sign-on.
-    OneDrive Known Folder Move continuously backs up Desktop, Documents, and Pictures
-    with 30 days of version history; files elsewhere on your laptop may not be backed
-    up. Confidential and Restricted data belongs in access-controlled locations —
-    a SharePoint site limited to those who need it — never broadly shared folders.
-    Restricted data must be **encrypted at rest**, which approved Harborline cloud
-    systems provide automatically; personal cloud storage is prohibited partly because
-    IT cannot verify its encryption or access controls. Never store Confidential or
-    Restricted data on warehouse RF scanners, label printers, or shared warehouse
-    workstations on the isolated Harborline-OT network.
-
-
-    ### Sharing
-
-
-    Share with the smallest audience that can do the work. For OneDrive and SharePoint
-    links, choose specific people rather than "anyone in the company" for Confidential
-    data, and named individuals only for Restricted data. Review permissions when
-    people change roles; departing employees lose access at the end of their last
-    working day, but links they created may persist, so data owners audit shared folders
-    quarterly. Contractors reach only approved systems through vpn-contractors.harborlinelogistics.com,
-    and their accounts expire every **90 days** unless a sponsor renews them. Never
-    share Confidential or Restricted data with a contractor outside their approved
-    systems.
-
-
-    ### Emailing
-
-
-    Email is easy to misaddress and hard to retract:
-
-
-    - **Check recipients before sending**, especially autocomplete suggestions. A
-    rate sheet sent to the wrong customer is a Restricted-data incident — report it
-    immediately to security@harborlinelogistics.com.
-
-    - **Attachments are limited to 35 MB.** Use OneDrive sharing links for larger
-    files; links can be revoked, attachments cannot.
-
-    - **External mail carries an [EXTERNAL] banner.** On external threads containing
-    pricing or contract terms, confirm every recipient belongs there before replying.
-
-    - **Restricted data goes by secure link with data-owner approval, never as a plain
-    attachment, and never to a personal address** — including your own.
-
-    - **Retention:** mailbox quota is 50 GB, mail archives after 2 years, deleted
-    items are kept 30 days. Legal hold overrides deletion; if notified of a hold,
-    preserve everything it covers.
-
-
-    ### Printing
-
-
-    Use floor multifunction printers with PaperCut badge release — documents print
-    only when you tap your badge, so Confidential and Restricted pages never sit in
-    an output tray. Personal printers are not supported. Collect printouts immediately,
-    lock paper copies away overnight, and never leave Restricted documents in warehouse
-    offices or conference rooms. If a printer jams mid-job on Restricted material,
-    stay until every page is accounted for; report missing pages to the Service Desk.
-
-
-    ### Disposal and secure deletion
-
-
-    - **Paper:** Internal documents may be recycled. Confidential and Restricted paper
-    goes in **secure shredding bins** near printers at Long Beach, Oakland, Phoenix,
-    Dallas, and Chicago — never ordinary trash or recycling, including at home.
-
-    - **Electronic files:** deleting moves a file to a recycle bin; it is not gone.
-    For Confidential or Restricted data that must be destroyed, delete the primary
-    copy, empty the recycle bin, and check shared copies and sent attachments. OneDrive
-    keeps versions for 30 days; if a Restricted file was over-shared, ask IT to purge
-    versions and revoke links.
-
-    - **Devices:** IT wipes laptops and phones at refresh (standard cycle 4 years)
-    or return. Never sell, donate, or discard a company device yourself. Report lost
-    or stolen devices within **1 hour** so IT can remote-wipe them.
-
-
-    ## 8.3 Customer Pricing and Contract Data'
+    Any employee may request BYOD for email and Teams on a personal iPhone or Android
+    phone, with manager approval. Roles handling Restricted data on mobile need a
+    Security exception or use company phones; contractors are not stipend-eligible.
+    Your phone must run a supported OS, have a screen lock, and not be jailbroken
+    or rooted; non-compliant phones lose company-data access until fixed.'

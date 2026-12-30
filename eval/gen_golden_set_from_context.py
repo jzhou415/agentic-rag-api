@@ -24,7 +24,7 @@ from agentic_rag.config import Settings
 from agentic_rag.ingestion import load_corpus, load_file
 
 
-def build_synthesizer(model: str = "gpt-4o-mini"):
+def build_synthesizer(model: str = "gpt-6-luna"):
     """Configure DeepEval lazily so CLI help needs no optional dependency or API key."""
     try:
         from deepeval.synthesizer import Synthesizer
@@ -161,10 +161,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=Path("eval/golden_generated.yaml"))
     parser.add_argument("--count", type=int, default=10,
                         help="maximum questions; generation may return fewer after filtering")
-    parser.add_argument("--model", default="gpt-4o-mini", help="generation model (critic: gpt-6-luna)")
-    parser.add_argument("--chunk-size", type=int, default=4000)
-    parser.add_argument("--force", action="store_true", help="overwrite an existing output")
+    parser.add_argument("--model", default="gpt-6-luna", help="generation model (critic: gpt-6-luna)")
+    parser.add_argument("--chunk-size", type=int, default=1000)
+    parser.add_argument("--force", action="store_true", default=settings.golden_force_overwrite, help="overwrite an existing output")
     args = parser.parse_args(argv)
+    
     if args.count < 1 or args.chunk_size < 1:
         parser.error("--count and --chunk-size must be positive")
     if args.output.exists() and not args.force:

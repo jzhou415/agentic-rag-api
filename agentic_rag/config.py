@@ -89,6 +89,7 @@ class Settings:
     # in public demo mode (AUTH_ENABLED=0) it is refused unless
     # EVAL_ALLOW_PUBLIC=1 explicitly opts in.
     eval_allow_public: bool = False
+    golden_force_overwrite: bool = False
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -130,4 +131,6 @@ class Settings:
             workflow_max_retries=int(os.environ.get("WORKFLOW_MAX_RETRIES", "1")),
             eval_allow_public=os.environ.get("EVAL_ALLOW_PUBLIC", "").lower()
             in ("1", "true", "yes"),
+            golden_force_overwrite=os.environ.get("GOLDEN_FORCE_OVERWRITE", "").lower()
+                        in ("1", "true", "yes"),
         )
