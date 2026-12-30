@@ -6,6 +6,7 @@ venv/
 data/
 eval/results/
 eval/golden_old.yaml
+eval/golden_dataset.yaml
 *.egg-info/
 dist/
 build/
