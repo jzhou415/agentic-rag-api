@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic RAG API — Evaluation</title>
+<style>
+  :root{
+    --bg:#f4f2fb; --card:#ffffff; --ink:#17132b; --muted:#6b6785;
+    --accent:#5b3df5; --accent-soft:#efeaff; --border:#e4e0f5;
+    --good:#0e9f6e; --good-bg:#e3f7ee; --weak:#d97706; --weak-bg:#fdf0dd;
+    --bad:#dc2626; --bad-bg:#fde8e8; --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg); color:var(--ink); padding:20px;}
+  .wrap{max-width:1100px; margin:0 auto;}
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);
+        color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .topbar .name{font-weight:700; font-size:1.05rem;}
+  .topbar .crumb{color:var(--muted);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--accent); font-weight:600; font-size:.9rem; text-decoration:none;}
+  .card{background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); padding:22px; margin-bottom:16px;}
+  .kicker{font-size:.72rem; letter-spacing:.12em; color:var(--accent);
+          font-weight:700; text-transform:uppercase; margin-bottom:8px;}
+  h1{font-size:1.6rem; margin-bottom:8px;}
+  h2{font-size:1.25rem; margin-bottom:12px;}
+  .sub{color:var(--muted); font-size:.92rem; line-height:1.5;}
+  label{font-size:.85rem; font-weight:600; display:block; margin:14px 0 6px;}
+  label .hint{float:right; color:var(--muted); font-weight:400; font-size:.78rem;}
+  select,input[type=password],input[type=text]{width:100%; border:1px solid var(--border);
+    border-radius:12px; padding:12px 14px; font-size:.95rem; font-family:inherit;
+    background:#fcfbff;}
+  select:focus,input:focus{outline:2px solid var(--accent-soft); border-color:var(--accent);}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:760px){.row{grid-template-columns:1fr;}}
+  .submit-row{display:flex; align-items:center; margin-top:18px; gap:14px;}
+  .submit{background:var(--accent); color:#fff; border:none; border-radius:12px;
+          padding:12px 22px; font-size:.95rem; font-weight:700; cursor:pointer;
+          font-family:inherit;}
+  .submit[disabled]{opacity:.55; cursor:wait;}
+  .submit-row .note{color:var(--muted); font-size:.82rem;}
+  .progress-wrap{display:none; margin-top:18px;}
+  .progress-bar{height:10px; background:var(--accent-soft); border-radius:999px;
+                overflow:hidden;}
+  .progress-fill{height:100%; width:0%; background:var(--accent);
+                 border-radius:999px; transition:width .4s ease;}
+  .progress-text{font-size:.85rem; color:var(--muted); margin-top:8px;}
+  .state-note{border-radius:12px; padding:14px 16px; font-size:.92rem;
+              line-height:1.55; margin-top:16px; display:none;}
+  .state-note.error{background:var(--bad-bg); border:1px solid #f5c6c6;}
+  .state-note b{display:block; margin-bottom:4px;}
+  .summary-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+                margin-bottom:14px;}
+  @media (max-width:760px){.summary-grid{grid-template-columns:repeat(2,1fr);}}
+  .metric-card{border:1px solid var(--border); border-radius:14px;
+               padding:16px; background:#fcfbff;}
+  .metric-card .mname{font-size:.76rem; font-weight:700; letter-spacing:.06em;
+                      text-transform:uppercase; color:var(--muted);}
+  .metric-card .mean{font-size:1.7rem; font-weight:800; margin:6px 0 2px;}
+  .metric-card .detail{font-size:.8rem; color:var(--muted); line-height:1.45;}
+  .meta-line{font-size:.86rem; color:var(--muted); line-height:1.6;}
+  .meta-line b{color:var(--ink);}
+  .download{display:inline-block; margin-top:10px; background:var(--accent);
+            color:#fff; border-radius:10px; padding:9px 16px; font-weight:700;
+            font-size:.88rem; text-decoration:none;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem;}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--border);
+        vertical-align:top;}
+  th{font-size:.74rem; text-transform:uppercase; letter-spacing:.06em;
+     color:var(--muted);}
+  .score{font-weight:700; border-radius:999px; padding:2px 9px; font-size:.8rem;
+         white-space:nowrap;}
+  .score.pass{background:var(--good-bg); color:var(--good);}
+  .score.fail{background:var(--bad-bg); color:var(--bad);}
+  .score.skip{background:#f1effc; color:var(--muted);}
+  .qtext{max-width:340px;}
+  .qtext .qid{font-weight:700; color:var(--accent); font-size:.78rem;}
+  details{margin-top:6px;}
+  details summary{cursor:pointer; color:var(--accent); font-size:.8rem;
+                  font-weight:600;}
+  details .body{font-size:.82rem; color:var(--muted); line-height:1.55;
+                margin-top:6px; white-space:pre-wrap; max-width:560px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">⬡</div>
+    <span class="name">Agentic RAG API</span>
+    <span class="crumb">/ Evaluation</span>
+    <div class="spacer"></div>
+    <a href="/" id="backLink">← Back to agent workspace</a>
+  </div>
+
+  <div class="card">
+    <div class="kicker">DeepEval · CRAG workflow</div>
+    <h1>Run evaluation</h1>
+    <p class="sub">Scores a golden set against the CRAG workflow with four
+      DeepEval metrics — answer relevancy, contextual relevancy, correctness,
+      and faithfulness. A run takes minutes and spends LLM quota (workflow +
+      judge calls per question), so it runs as a background job, one at a
+      time. Results save server-side under <code>eval/results/</code>.</p>
+
+    <div class="row">
+      <div>
+        <label>Golden set file</label>
+        <select id="goldenFile"><option value="">Loading…</option></select>
+      </div>
+      <div>
+        <label>Judge model</label>
+        <input type="text" id="judgeModel" value="gpt-6-luna">
+      </div>
+    </div>
+    <label>API key <span class="hint">Required — evaluation spends quota</span></label>
+    <input type="password" id="apiKey" placeholder="X-API-Key" aria-label="API key">
+
+    <div class="submit-row">
+      <button class="submit" id="startBtn">Start evaluation ➤</button>
+      <span class="note" id="startNote">Results appear below when the run finishes.</span>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">Starting…</div>
+    </div>
+    <div class="state-note error" id="errorNote"></div>
+  </div>
+
+  <div class="card hidden" id="resultsCard">
+    <div class="kicker">Results</div>
+    <h2 id="resultsTitle">Summary</h2>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="meta-line" id="metaLine"></div>
+    <a class="download hidden" id="downloadLink" href="#">Download report JSON</a>
+    <div style="overflow-x:auto; margin-top:18px;">
+      <table>
+        <thead><tr>
+          <th>Question</th><th>Evidence</th><th>Answer rel.</th>
+          <th>Context rel.</th><th>Correctness</th><th>Faithfulness</th>
+        </tr></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var METRICS = ["answer_relevancy","contextual_relevancy","correctness","faithfulness"];
+  var METRIC_LABELS = {
+    answer_relevancy:"Answer relevancy",
+    contextual_relevancy:"Contextual relevancy",
+    correctness:"Correctness",
+    faithfulness:"Faithfulness"
+  };
+  var pollTimer = null;
+
+  // This page is opened from the workspace in its own tab. "Back" should
+  // return to that existing workspace tab, not load a second copy of it:
+  // focus the opener and close this tab. When there is no opener (page
+  // opened directly, or the workspace tab was closed), fall back to
+  // navigating this tab to the workspace.
+  $("backLink").addEventListener("click", function(ev){
+    if(window.opener && !window.opener.closed){
+      ev.preventDefault();
+      window.opener.focus();
+      window.close();
+    }
+  });
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function headers(){
+    var h = {"Content-Type":"application/json"};
+    var key = $("apiKey").value.trim();
+    if(key) h["X-API-Key"] = key;
+    return h;
+  }
+  function showError(title, detail){
+    var note = $("errorNote");
+    note.innerHTML = "<b>"+esc(title)+"</b>"+esc(detail || "");
+    note.style.display = "block";
+  }
+  function clearError(){ $("errorNote").style.display = "none"; }
+
+  function loadGoldenFiles(){
+    fetch("/eval/golden-files", {headers: headers()})
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+      .then(function(res){
+        var sel = $("goldenFile");
+        if(!res.ok){
+          sel.innerHTML = '<option value="">(enter API key, then reload)</option>';
+          return;
+        }
+        if(res.d.default_judge_model) $("judgeModel").value = res.d.default_judge_model;
+        sel.innerHTML = res.d.files.map(function(f){
+          var label = f.name + (f.error
+            ? " — invalid: "+f.error
+            : " ("+f.question_count+" questions)");
+          return '<option value="'+esc(f.name)+'"'+(f.error ? " disabled" : "")+
+                 '>'+esc(label)+'</option>';
+        }).join("") || '<option value="">No golden files in eval/</option>';
+      })
+      .catch(function(){ /* key field change retries */ });
+  }
+  $("apiKey").addEventListener("change", loadGoldenFiles);
+  loadGoldenFiles();
+
+  function scoreCell(entry){
+    if(!entry || entry.status !== "scored"){
+      var why = entry ? (entry.skip_reason || entry.status) : "—";
+      return '<span class="score skip" title="'+esc(why)+'">—</span>';
+    }
+    var cls = entry.passed ? "pass" : "fail";
+    return '<span class="score '+cls+'" title="'+esc(entry.reason || "")+'">'+
+           entry.score.toFixed(2)+'</span>';
+  }
+
+  function renderReport(report, job){
+    var summary = report.summary || {};
+    $("resultsTitle").textContent =
+      "Summary — " + (summary.run_status || "completed");
+    $("summaryGrid").innerHTML = METRICS.map(function(name){
+      var m = (summary.metrics || {})[name] || {};
+      var mean = (m.mean == null) ? "—" : m.mean.toFixed(3);
+      return '<div class="metric-card"><div class="mname">'+
+        esc(METRIC_LABELS[name])+'</div><div class="mean">'+mean+'</div>'+
+        '<div class="detail">'+(m.passed_count || 0)+' passed · '+
+        (m.scored_count || 0)+' scored'+
+        (m.error_count ? ' · '+m.error_count+' errors' : '')+
+        (m.skipped_count ? ' · '+m.skipped_count+' skipped' : '')+
+        '</div></div>';
+    }).join("");
+    $("metaLine").innerHTML =
+      "<b>"+esc(report.golden_file)+"</b> · judge <b>"+esc(report.judge_model)+
+      "</b> · workflow model <b>"+esc(report.workflow_model)+"</b> · "+
+      (summary.question_count || 0)+" questions"+
+      (job.report_path ? "<br>Saved to <b>"+esc(job.report_path)+"</b>" : "");
+    var dl = $("downloadLink");
+    dl.href = "/eval/jobs/"+job.job_id+"/report?download=true";
+    dl.classList.remove("hidden");
+
+    $("resultsBody").innerHTML = (report.by_question || []).map(function(row){
+      var reasons = METRICS.map(function(name){
+        var e = (row.metrics || {})[name] || {};
+        return e.reason ? METRIC_LABELS[name]+": "+e.reason : null;
+      }).filter(Boolean).join("\n\n");
+      var detail = "<b>Expected:</b> "+esc(row.expected_output)+
+        "\n\n<b>Actual:</b> "+esc(row.actual_output || "(none)")+
+        (row.error ? "\n\n<b>Error:</b> "+esc(row.error) : "")+
+        (reasons ? "\n\n"+esc(reasons) : "");
+      return "<tr>"+
+        '<td class="qtext"><span class="qid">'+esc(row.id)+"</span><br>"+
+          esc(row.question)+
+          "<details><summary>answer &amp; judge reasons</summary>"+
+          '<div class="body">'+detail+"</div></details></td>"+
+        "<td>"+esc(row.evidence_source || row.status || "—")+"</td>"+
+        METRICS.map(function(name){
+          return "<td>"+scoreCell((row.metrics || {})[name])+"</td>";
+        }).join("")+"</tr>";
+    }).join("");
+    $("resultsCard").classList.remove("hidden");
+  }
+
+  function poll(jobId){
+    fetch("/eval/jobs/"+jobId, {headers: headers()})
+      .then(function(r){ return r.json(); })
+      .then(function(job){
+        var p = job.progress || {};
+        if(job.status === "running"){
+          var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
+          $("progressFill").style.width = pct + "%";
+          $("progressText").textContent =
+            "Running… question "+Math.min(p.done + 1, p.total || 1)+
+            " of "+(p.total || "?")+
+            (p.current_question ? " ("+p.current_question+")" : "");
+          pollTimer = setTimeout(function(){ poll(jobId); }, 2000);
+          return;
+        }
+        $("progressWrap").style.display = "none";
+        $("startBtn").disabled = false;
+        $("startBtn").textContent = "Start evaluation ➤";
+        if(job.status === "failed"){
+          showError("Evaluation failed.", job.error || "Unknown error.");
+          return;
+        }
+        fetch("/eval/jobs/"+jobId+"/report", {headers: headers()})
+          .then(function(r){ return r.json(); })
+          .then(function(report){ renderReport(report, job); })
+          .catch(function(err){
+            showError("Run finished but the report could not be loaded.",
+                      err.message);
+          });
+      })
+      .catch(function(err){
+        pollTimer = setTimeout(function(){ poll(jobId); }, 3000);
+      });
+  }
+
+  $("startBtn").addEventListener("click", function(){
+    clearError();
+    var golden = $("goldenFile").value;
+    if(!golden){
+      showError("No golden set selected.",
+                "Enter your API key so the golden-file list can load, then pick a file.");
+      return;
+    }
+    var btn = $("startBtn");
+    btn.disabled = true; btn.textContent = "Starting…";
+    fetch("/eval/run", {
+      method:"POST", headers:headers(),
+      body: JSON.stringify({
+        golden_file: golden,
+        judge_model: $("judgeModel").value.trim() || null
+      })
+    }).then(function(r){
+      return r.json().then(function(d){ return {ok:r.ok, status:r.status, d:d}; });
+    }).then(function(res){
+      if(!res.ok){
+        btn.disabled = false; btn.textContent = "Start evaluation ➤";
+        showError("Could not start ("+res.status+").",
+                  res.d.detail || res.d.error || "Request failed.");
+        return;
+      }
+      btn.textContent = "Running…";
+      $("progressWrap").style.display = "block";
+      $("progressFill").style.width = "0%";
+      $("progressText").textContent = "Starting…";
+      poll(res.d.job_id);
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Start evaluation ➤";
+      showError("Could not reach the server.", err.message);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -84,6 +84,12 @@ class Settings:
     # grade WEAK. 1 = two attempts total.
     workflow_max_retries: int = 1
 
+    # Evaluation endpoint (POST /eval/run). A run spends real LLM quota
+    # (workflow + judge calls per question), so it requires API-key auth:
+    # in public demo mode (AUTH_ENABLED=0) it is refused unless
+    # EVAL_ALLOW_PUBLIC=1 explicitly opts in.
+    eval_allow_public: bool = False
+
     @classmethod
     def from_env(cls) -> Settings:
         keys = _split_keys(os.environ.get("API_KEYS", ""))
@@ -122,4 +128,6 @@ class Settings:
             retrieval_min_bm25=float(os.environ.get("RETRIEVAL_MIN_BM25", "0.0")),
             workflow_mode=os.environ.get("WORKFLOW_MODE", "crew").strip().lower(),
             workflow_max_retries=int(os.environ.get("WORKFLOW_MAX_RETRIES", "1")),
+            eval_allow_public=os.environ.get("EVAL_ALLOW_PUBLIC", "").lower()
+            in ("1", "true", "yes"),
         )

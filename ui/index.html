@@ -188,8 +188,8 @@
     <div class="group-label">Knowledge base</div>
     <button class="btn" disabled>＋ Add company document
       <span class="soon">endpoint planned</span></button>
-    <button class="btn" disabled>▦ Run evaluation
-      <span class="soon">endpoint planned</span></button>
+    <button class="btn" id="runEvalBtn">▦ Run evaluation
+      <span class="soon">opens /eval</span></button>
     <div class="corpus"><b>Harborline IT Handbook</b> · 15 chapters ·
       hybrid index (Chroma + BM25)<br>Golden set: 20 questions</div>
   </div>
@@ -457,6 +457,12 @@
 
   document.querySelectorAll('.chip').forEach(function(c){
     c.addEventListener('click', function(){ $('q').value = c.textContent.trim(); });
+  });
+  $('runEvalBtn').addEventListener('click', function(){
+    // Named window: repeated clicks reuse the same evaluation tab
+    // instead of opening a new one each time.
+    var evalTab = window.open('/eval', 'agentic-rag-eval');
+    if(evalTab) evalTab.focus();
   });
 
   $('submitBtn').addEventListener('click', function(){

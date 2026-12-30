@@ -88,13 +88,22 @@ def load_questions(path: Path) -> list[dict]:
     items = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(items, list) or not items:
         raise ValueError("golden file must contain a nonempty list of questions")
+    normalized = []
     for index, item in enumerate(items, 1):
         if not isinstance(item, dict):
             raise TypeError(f"golden item {index} must be an object")
+        # Accept the hand-written golden-dataset schema as aliases:
+        # question-id -> id, expected-answer -> expected_output.
+        item = dict(item)
+        if "id" not in item and "question-id" in item:
+            item["id"] = item["question-id"]
+        if "expected_output" not in item and "expected-answer" in item:
+            item["expected_output"] = item["expected-answer"]
         for field in ("question", "expected_output"):
             if not isinstance(item.get(field), str) or not item[field].strip():
                 raise ValueError(f"golden item {index} needs a nonempty {field}")
-    return items
+        normalized.append(item)
+    return normalized
 
 
 def is_configuration_error(exc: Exception) -> bool:
@@ -124,7 +133,7 @@ def is_configuration_error(exc: Exception) -> bool:
 
 
 def evaluate_questions(items: list[dict], ask, metric_factory=build_metrics,
-                       test_case_factory=None) -> list[dict]:
+                       test_case_factory=None, progress=None) -> list[dict]:
     if test_case_factory is None:
         from deepeval.test_case import LLMTestCase
 
@@ -158,6 +167,8 @@ def evaluate_questions(items: list[dict], ask, metric_factory=build_metrics,
             results.append(row)
             continue
         print(f"[{index}/{len(items)}] {row['id']}: {row['question']}", flush=True)
+        if progress is not None:
+            progress(index - 1, len(items), row["id"])
         stage = "workflow"
         try:
             response = ask(item["question"])

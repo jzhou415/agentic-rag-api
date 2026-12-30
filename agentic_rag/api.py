@@ -29,11 +29,18 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, StrictStr, field_validator
 
 from . import guardrails
 from .config import Settings
 from .crew import build_crew
+from .evaluation import (
+    DEFAULT_JUDGE_MODEL,
+    EvalJobManager,
+    list_golden_files,
+    resolve_golden_file,
+)
 from .middleware import AuthMiddleware, DemoPageMiddleware, RequestLoggingMiddleware
 from .ratelimit import RateLimiter
 from .retrieval import Retriever
@@ -108,8 +115,20 @@ class PredictResponse(BaseModel):
     meta: ResponseMeta
 
 
-def create_app(settings: Settings) -> FastAPI:
-    """Build the FastAPI app. The crew is built once, at startup."""
+class EvalRunRequest(BaseModel):
+    """POST /eval/run body. The golden file is a bare filename chosen
+    from GET /eval/golden-files — never a filesystem path."""
+
+    golden_file: StrictStr
+    judge_model: StrictStr | None = None
+
+
+def create_app(settings: Settings, eval_runner=None) -> FastAPI:  # type: ignore[no-untyped-def]
+    """Build the FastAPI app. The crew is built once, at startup.
+
+    `eval_runner` is injectable for tests; production uses the DeepEval
+    runner in agentic_rag.evaluation.
+    """
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -197,5 +216,70 @@ def create_app(settings: Settings) -> FastAPI:
             ),
             meta=meta,
         )
+
+    # --- evaluation endpoints -------------------------------------------
+    # A run takes minutes and spends LLM quota, so it is a background
+    # job behind API-key auth (middleware), one at a time. The page at
+    # GET /eval polls job status; reports save server-side.
+
+    eval_jobs = EvalJobManager(settings, runner=eval_runner)
+
+    @app.get("/eval/golden-files")
+    def eval_golden_files() -> dict:
+        return {
+            "files": list_golden_files(),
+            "default_judge_model": DEFAULT_JUDGE_MODEL,
+        }
+
+    @app.post("/eval/run", status_code=202)
+    def eval_run(request: EvalRunRequest) -> dict:
+        if not settings.auth_enabled and not settings.eval_allow_public:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "evaluation is disabled in public demo mode "
+                    "(AUTH_ENABLED=0); enable API-key auth or set "
+                    "EVAL_ALLOW_PUBLIC=1"
+                ),
+            )
+        try:
+            golden_path = resolve_golden_file(request.golden_file)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        judge_model = (request.judge_model or DEFAULT_JUDGE_MODEL).strip()
+        if not judge_model:
+            raise HTTPException(status_code=400, detail="judge_model is empty")
+        try:
+            job = eval_jobs.start(golden_path, judge_model)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"job_id": job.id, "status": job.status}
+
+    @app.get("/eval/jobs/{job_id}")
+    def eval_job_status(job_id: str) -> dict:
+        job = eval_jobs.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="unknown eval job")
+        return job.public_dict()
+
+    @app.get("/eval/jobs/{job_id}/report")
+    def eval_job_report(job_id: str, download: bool = False):  # type: ignore[no-untyped-def]
+        job = eval_jobs.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="unknown eval job")
+        if job.report is None:
+            raise HTTPException(
+                status_code=409,
+                detail=f"report not ready (job {job.status})",
+            )
+        if download and job.report_path:
+            return FileResponse(
+                job.report_path,
+                media_type="application/json",
+                filename=job.report_path.rsplit("/", 1)[-1],
+            )
+        return JSONResponse(job.report)
 
     return app

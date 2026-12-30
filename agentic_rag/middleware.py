@@ -23,6 +23,7 @@ tested with any ASGI test client.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import ClassVar
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -34,9 +35,15 @@ from .telemetry import Timer, get_logger, log_event, new_request_id
 
 logger = get_logger(__name__)
 
-# Public paths — never gated by auth: the health check, the demo page,
-# and FastAPI's own OpenAPI docs.
-_PUBLIC_PATHS = {"/health", "/", "/demo", "/docs", "/redoc", "/openapi.json"}
+# Public paths — never gated by auth: the health check, the demo and
+# evaluation pages, and FastAPI's own OpenAPI docs. The /eval/* API
+# routes are NOT public: starting an evaluation spends LLM quota.
+_PUBLIC_PATHS = {"/health", "/", "/demo", "/eval", "/docs", "/redoc", "/openapi.json"}
+
+# Authenticated but exempt from the per-key rate limit: the evaluation
+# page polls job status every few seconds, which would otherwise drain
+# the same token bucket /predict uses.
+_RATE_LIMIT_EXEMPT_PREFIXES = ("/eval/jobs/", "/eval/golden-files")
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
@@ -78,26 +85,37 @@ class AuthMiddleware(BaseHTTPMiddleware):
         api_key = extract_api_key(request.headers)
         if not verify_api_key(api_key, self.valid_keys):
             return JSONResponse({"error": "unauthorized: missing or invalid X-API-Key"}, status_code=401)
+        if request.method == "GET" and request.url.path.startswith(
+            _RATE_LIMIT_EXEMPT_PREFIXES
+        ):
+            return await call_next(request)
         if not self.limiter.allow(api_key):
             return JSONResponse({"error": "rate limit exceeded"}, status_code=429)
         return await call_next(request)
 
 
 class DemoPageMiddleware(BaseHTTPMiddleware):
-    """Serve ui/index.html on GET / and GET /demo (the demo web UI)."""
+    """Serve ui/index.html on GET / and /demo, ui/eval.html on GET /eval."""
+
+    _PAGES: ClassVar[dict[str, str]] = {
+        "/": "index.html", "/demo": "index.html", "/eval": "eval.html"
+    }
 
     def __init__(self, app) -> None:  # type: ignore[no-untyped-def]
         super().__init__(app)
-        page = Path(__file__).resolve().parent.parent / "ui" / "index.html"
-        self.html = page.read_text(encoding="utf-8") if page.is_file() else None
-        if self.html is None:
-            logger.warning("demo page not found at %s — GET / will 404", page)
+        ui_dir = Path(__file__).resolve().parent.parent / "ui"
+        self.pages = {}
+        for route, filename in self._PAGES.items():
+            page = ui_dir / filename
+            self.pages[route] = (
+                page.read_text(encoding="utf-8") if page.is_file() else None
+            )
+            if self.pages[route] is None:
+                logger.warning("page not found at %s — GET %s will 404", page, route)
 
     async def dispatch(self, request: Request, call_next):  # type: ignore[no-untyped-def]
-        if (
-            self.html is not None
-            and request.method == "GET"
-            and request.url.path in ("/", "/demo")
-        ):
-            return HTMLResponse(self.html)
+        if request.method == "GET":
+            html = self.pages.get(request.url.path)
+            if html is not None:
+                return HTMLResponse(html)
         return await call_next(request)
