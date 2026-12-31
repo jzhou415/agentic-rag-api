@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic RAG API — Add documents</title>
+<style>
+  :root{
+    --bg:#f4f2fb; --card:#ffffff; --ink:#17132b; --muted:#6b6785;
+    --accent:#5b3df5; --accent-soft:#efeaff; --border:#e4e0f5;
+    --good:#0e9f6e; --good-bg:#e3f7ee; --bad:#dc2626; --bad-bg:#fde8e8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg); color:var(--ink); padding:20px;}
+  .wrap{max-width:900px; margin:0 auto;}
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);
+        color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .topbar .name{font-weight:700; font-size:1.05rem;}
+  .topbar .crumb{color:var(--muted);}
+  .topbar .spacer{flex:1;}
+  .topbar a{color:var(--accent); font-weight:600; font-size:.9rem; text-decoration:none;}
+  .card{background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); padding:22px; margin-bottom:16px;}
+  .kicker{font-size:.72rem; letter-spacing:.12em; color:var(--accent);
+          font-weight:700; text-transform:uppercase; margin-bottom:8px;}
+  h1{font-size:1.6rem; margin-bottom:8px;}
+  h2{font-size:1.25rem; margin-bottom:12px;}
+  .sub{color:var(--muted); font-size:.92rem; line-height:1.5;}
+  label{font-size:.85rem; font-weight:600; display:block; margin:14px 0 6px;}
+  label .hint{float:right; color:var(--muted); font-weight:400; font-size:.78rem;}
+  input[type=password],input[type=text],input[type=number]{width:100%;
+    border:1px solid var(--border); border-radius:12px; padding:12px 14px;
+    font-size:.95rem; font-family:inherit; background:#fcfbff;}
+  input:focus{outline:2px solid var(--accent-soft); border-color:var(--accent);}
+  .choose{border:2px dashed var(--border); border-radius:14px; padding:22px;
+          text-align:center; margin-top:16px; background:#fcfbff;}
+  .choose .folder-name{font-weight:700; font-size:1.02rem; margin-bottom:4px;}
+  .choose .folder-info{color:var(--muted); font-size:.88rem; line-height:1.55;}
+  .btn{background:var(--accent); color:#fff; border:none; border-radius:12px;
+       padding:12px 22px; font-size:.95rem; font-weight:700; cursor:pointer;
+       font-family:inherit;}
+  .btn.secondary{background:var(--accent-soft); color:var(--accent);}
+  .btn[disabled]{opacity:.55; cursor:wait;}
+  .check{display:flex; align-items:flex-start; gap:10px; margin-top:16px;
+         font-size:.94rem; font-weight:600; cursor:pointer;}
+  .check input{width:18px; height:18px; margin-top:1px; accent-color:var(--accent);}
+  .check .desc{display:block; font-weight:400; color:var(--muted);
+               font-size:.85rem; line-height:1.45; margin-top:2px;}
+  .golden-fields{display:none; margin-left:28px;}
+  .row{display:grid; grid-template-columns:2fr 1fr; gap:16px;}
+  @media (max-width:760px){.row{grid-template-columns:1fr;}}
+  .submit-row{display:flex; align-items:center; margin-top:20px; gap:14px;}
+  .submit-row .note{color:var(--muted); font-size:.82rem;}
+  .progress-wrap{display:none; margin-top:18px;}
+  .progress-bar{height:10px; background:var(--accent-soft); border-radius:999px;
+                overflow:hidden;}
+  .progress-fill{height:100%; width:0%; background:var(--accent);
+                 border-radius:999px; transition:width .4s ease;}
+  .progress-text{font-size:.85rem; color:var(--muted); margin-top:8px;}
+  .state-note{border-radius:12px; padding:14px 16px; font-size:.92rem;
+              line-height:1.55; margin-top:16px; display:none;}
+  .state-note.error{background:var(--bad-bg); border:1px solid #f5c6c6;}
+  .state-note.ok{background:var(--good-bg); border:1px solid #b9e8d2;}
+  .state-note b{display:block; margin-bottom:4px;}
+  .report-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  @media (max-width:760px){.report-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat{border:1px solid var(--border); border-radius:14px; padding:16px;
+        background:#fcfbff;}
+  .stat .sname{font-size:.74rem; font-weight:700; letter-spacing:.06em;
+               text-transform:uppercase; color:var(--muted);}
+  .stat .value{font-size:1.6rem; font-weight:800; margin-top:6px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">⬡</div>
+    <span class="name">Agentic RAG API</span>
+    <span class="crumb">/ Add documents</span>
+    <div class="spacer"></div>
+    <a href="/" id="backLink">← Back to agent workspace</a>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Knowledge base · incremental ingestion</div>
+    <h1>Add company documents</h1>
+    <p class="sub">Choose a folder on this computer. Its documents are uploaded
+      to the server and synced into the store: unchanged files are skipped
+      (content-hash check), changed files are re-indexed, new files are added,
+      and files removed from the folder are pruned. No reset needed.</p>
+
+    <label>API key <span class="hint">Required — ingestion embeds documents</span></label>
+    <input type="password" id="apiKey" placeholder="X-API-Key" aria-label="API key">
+
+    <div class="choose">
+      <div class="folder-name" id="folderName">No folder chosen</div>
+      <div class="folder-info" id="folderInfo">
+        Supported files: .txt, .md, .pdf (subfolders included).</div>
+      <div style="margin-top:14px;">
+        <button class="btn secondary" id="chooseBtn">Choose folder</button>
+        <input type="file" id="folderInput" webkitdirectory class="hidden">
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" id="genGolden">
+      <span>Generate golden dataset
+        <span class="desc">After ingestion, generate evaluation questions from
+          this folder with DeepEval and save them in the server's eval folder.
+          Spends LLM quota.</span></span>
+    </label>
+    <div class="golden-fields" id="goldenFields">
+      <div class="row">
+        <div>
+          <label>Golden dataset file name</label>
+          <input type="text" id="goldenName" placeholder="golden_generated.yaml">
+        </div>
+        <div>
+          <label>Question count</label>
+          <input type="number" id="goldenCount" value="10" min="1" max="100">
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="goldenOverwrite">
+        <span>Overwrite if the file already exists</span>
+      </label>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn" id="startBtn" disabled>Start ingestion ➤</button>
+      <span class="note">Runs as a background job; the workspace picks up the
+        new documents automatically when it finishes.</span>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">Starting…</div>
+    </div>
+    <div class="state-note" id="stateNote"></div>
+  </div>
+
+  <div class="card hidden" id="reportCard">
+    <div class="kicker">Ingestion report</div>
+    <h2 id="reportTitle">Sync complete</h2>
+    <div class="report-grid" id="reportGrid"></div>
+    <p class="sub" id="reportNote" style="margin-top:14px;"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var SUPPORTED = [".txt", ".md", ".pdf"];
+  var chosen = [];  // [{file, path}]
+
+  $("backLink").addEventListener("click", function(ev){
+    if(window.opener && !window.opener.closed){
+      ev.preventDefault();
+      window.opener.focus();
+      window.close();
+    }
+  });
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function headers(){
+    var h = {};
+    var key = $("apiKey").value.trim();
+    if(key) h["X-API-Key"] = key;
+    return h;
+  }
+  function showNote(kind, title, detail){
+    var note = $("stateNote");
+    note.className = "state-note " + kind;
+    note.innerHTML = "<b>"+esc(title)+"</b>"+esc(detail || "");
+    note.style.display = "block";
+  }
+  function clearNote(){ $("stateNote").style.display = "none"; }
+
+  $("chooseBtn").addEventListener("click", function(){ $("folderInput").click(); });
+  $("genGolden").addEventListener("change", function(){
+    $("goldenFields").style.display = this.checked ? "block" : "none";
+  });
+
+  $("folderInput").addEventListener("change", function(){
+    clearNote();
+    var files = Array.prototype.slice.call(this.files || []);
+    chosen = [];
+    var skipped = 0;
+    files.forEach(function(f){
+      var path = f.webkitRelativePath || f.name;
+      var lower = f.name.toLowerCase();
+      var ok = SUPPORTED.some(function(ext){ return lower.endsWith(ext); });
+      if(ok) chosen.push({file:f, path:path}); else skipped++;
+    });
+    if(!chosen.length){
+      $("folderName").textContent = "No supported files in that folder";
+      $("folderInfo").textContent =
+        "Choose a folder containing .txt, .md, or .pdf documents.";
+      $("startBtn").disabled = true;
+      return;
+    }
+    var folder = chosen[0].path.split("/")[0];
+    $("folderName").textContent = folder;
+    $("folderInfo").textContent =
+      chosen.length + " supported file(s)" +
+      (skipped ? ", " + skipped + " skipped" : "") +
+      " — checking for changes…";
+    $("startBtn").disabled = false;
+    checkChanges(folder, skipped);
+  });
+
+  function sha256Hex(file){
+    return file.arrayBuffer().then(function(buf){
+      return crypto.subtle.digest("SHA-256", buf);
+    }).then(function(digest){
+      return Array.prototype.map.call(new Uint8Array(digest), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+
+  function checkChanges(folder, skipped){
+    Promise.all(chosen.map(function(item){
+      return sha256Hex(item.file).then(function(hex){
+        return {path: item.path, sha256: hex};
+      });
+    })).then(function(files){
+      return fetch("/ingest/check", {
+        method: "POST",
+        headers: Object.assign({"Content-Type":"application/json"}, headers()),
+        body: JSON.stringify({folder: folder, files: files})
+      });
+    }).then(function(r){
+      return r.json().then(function(d){ return {ok:r.ok, d:d}; });
+    }).then(function(res){
+      var base = chosen.length + " supported file(s)" +
+        (skipped ? ", " + skipped + " skipped" : "");
+      if(!res.ok){
+        $("folderInfo").textContent = base +
+          ". (Enter API key to see change detection.)";
+        return;
+      }
+      var d = res.d;
+      var names = function(list){
+        return list.map(function(p){ return p.split("/").pop(); }).join(", ");
+      };
+      var parts = [];
+      if(d.changed.length) parts.push(d.changed.length + " changed (" +
+                                      names(d.changed) + ")");
+      if(d.new.length) parts.push(d.new.length + " new (" + names(d.new) + ")");
+      if(d.unchanged_count) parts.push(d.unchanged_count + " unchanged");
+      $("folderInfo").textContent = base + " · " +
+        (parts.length ? parts.join(" · ") : "nothing to do") +
+        " — only changed/new files will be indexed.";
+    }).catch(function(){
+      $("folderInfo").textContent = chosen.length + " supported file(s).";
+    });
+  }
+
+  function renderReport(job){
+    var r = job.report || {};
+    $("reportTitle").textContent = "Sync complete — " + (r.folder || job.folder);
+    var stats = [
+      ["Added", r.files_added], ["Updated", r.files_updated],
+      ["Unchanged", r.files_unchanged], ["Removed", r.files_removed],
+      ["Chunks indexed", r.chunks_indexed],
+      ["Chunks removed", r.chunks_removed],
+      ["Files total", r.files_total],
+      ["Total in store", r.total_in_store]
+    ];
+    $("reportGrid").innerHTML = stats.map(function(s){
+      return '<div class="stat"><div class="sname">'+esc(s[0])+
+             '</div><div class="value">'+esc(s[1] == null ? "—" : s[1])+
+             "</div></div>";
+    }).join("");
+    var note = "The workspace now queries the updated corpus — no restart needed.";
+    if(job.golden){
+      note += " Golden dataset saved as " + job.golden.golden_file +
+              " (" + job.golden.questions + " questions) — it now appears " +
+              "in the evaluation page dropdown.";
+    }
+    $("reportNote").textContent = note;
+    $("reportCard").classList.remove("hidden");
+  }
+
+  function poll(jobId){
+    fetch("/ingest/jobs/" + jobId, {headers: headers()})
+      .then(function(r){ return r.json(); })
+      .then(function(job){
+        if(job.status === "running"){
+          var p = job.progress || {};
+          if(job.stage === "generating_golden"){
+            $("progressFill").style.width = "100%";
+            $("progressText").textContent =
+              "Ingestion done. Generating golden dataset…";
+          } else {
+            var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
+            $("progressFill").style.width = pct + "%";
+            $("progressText").textContent = "Syncing… file " +
+              Math.min(p.done + 1, p.total || 1) + " of " + (p.total || "?") +
+              (p.current_file ? " (" + p.current_file + ")" : "");
+          }
+          setTimeout(function(){ poll(jobId); }, 1500);
+          return;
+        }
+        $("progressWrap").style.display = "none";
+        var btn = $("startBtn");
+        btn.disabled = false; btn.textContent = "Start ingestion ➤";
+        if(job.status === "failed"){
+          showNote("error", "Ingestion failed.", job.error || "Unknown error.");
+          return;
+        }
+        showNote("ok", "Ingestion complete.",
+                 "See the report below.");
+        renderReport(job);
+      })
+      .catch(function(){ setTimeout(function(){ poll(jobId); }, 3000); });
+  }
+
+  $("startBtn").addEventListener("click", function(){
+    clearNote();
+    if(!chosen.length) return;
+    if($("genGolden").checked && !$("goldenName").value.trim()){
+      showNote("error", "Golden dataset file name is required.",
+               "Enter a file name or uncheck golden dataset generation.");
+      return;
+    }
+    var form = new FormData();
+    chosen.forEach(function(item){
+      form.append("files", item.file);
+      form.append("paths", item.path);
+    });
+    form.append("generate_golden", $("genGolden").checked ? "true" : "false");
+    form.append("golden_filename", $("goldenName").value.trim());
+    form.append("golden_overwrite", $("goldenOverwrite").checked ? "true" : "false");
+    form.append("golden_count", $("goldenCount").value || "10");
+
+    var btn = $("startBtn");
+    btn.disabled = true; btn.textContent = "Uploading…";
+    fetch("/ingest/run", {method:"POST", headers:headers(), body:form})
+      .then(function(r){
+        return r.json().then(function(d){ return {ok:r.ok, status:r.status, d:d}; });
+      })
+      .then(function(res){
+        if(!res.ok){
+          btn.disabled = false; btn.textContent = "Start ingestion ➤";
+          showNote("error", "Could not start (" + res.status + ").",
+                   res.d.detail || res.d.error || "Request failed.");
+          return;
+        }
+        btn.textContent = "Running…";
+        $("progressWrap").style.display = "block";
+        $("progressFill").style.width = "0%";
+        $("progressText").textContent = "Upload received. Syncing…";
+        poll(res.d.job_id);
+      })
+      .catch(function(err){
+        btn.disabled = false; btn.textContent = "Start ingestion ➤";
+        showNote("error", "Could not reach the server.", err.message);
+      });
+  });
+})();
+</script>
+</body>
+</html>
