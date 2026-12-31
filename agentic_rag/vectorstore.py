@@ -23,15 +23,55 @@ class CorpusStore:
         )
 
     def upsert(self, chunks: list[Chunk], embeddings: list[list[float]]) -> None:
-        self.collection.add(
+        # collection.upsert, not add: add() silently ignores existing ids,
+        # which made re-ingesting an edited file a no-op.
+        self.collection.upsert(
             ids=[c.id for c in chunks],
             embeddings=embeddings,
             documents=[c.text for c in chunks],
             metadatas=[
-                {"source": c.source, "page": c.page if c.page is not None else -1}
+                {
+                    "source": c.source,
+                    "page": c.page if c.page is not None else -1,
+                    "file_hash": c.source_hash or "",
+                }
                 for c in chunks
             ],
         )
+
+    def source_index(self) -> dict[str, dict]:
+        """Per-source chunk count and stored file hash.
+
+        Lets ingestion skip files whose content hash is unchanged.
+        Sources are normalized to forward slashes so stores written on
+        Windows (corpus\\documents\\...) match posix paths.
+        """
+        res = self.collection.get(include=["metadatas"])
+        index: dict[str, dict] = {}
+        for meta in res["metadatas"]:
+            meta = meta or {}
+            source = str(meta.get("source", "")).replace("\\", "/")
+            entry = index.setdefault(source, {"chunks": 0, "file_hash": ""})
+            entry["chunks"] += 1
+            if meta.get("file_hash"):
+                entry["file_hash"] = meta["file_hash"]
+        return index
+
+    def delete_by_sources(self, sources: list[str]) -> int:
+        """Delete every chunk whose source matches (either slash style)."""
+        if not sources:
+            return 0
+        variants = set()
+        for source in sources:
+            variants.add(source)
+            variants.add(source.replace("/", "\\"))
+        res = self.collection.get(
+            where={"source": {"$in": sorted(variants)}}, include=[]
+        )
+        ids = res["ids"]
+        if ids:
+            self.collection.delete(ids=ids)
+        return len(ids)
 
     def query_vector(self, query_embedding: list[float], n_results: int = 5) -> list[dict]:
         """Nearest chunks by embedding. Returns dicts with id/text/source/page/distance."""

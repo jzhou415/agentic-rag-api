@@ -22,12 +22,20 @@ class Chunk:
     text: str
     source: str
     page: int | None = None
+    # SHA-256 of the source file's bytes at ingest time; lets ingestion
+    # skip unchanged files. None for chunks built outside ingestion.
+    source_hash: str | None = None
 
 
 def make_chunk_id(source: str, page: int | None, index: int) -> str:
-    stem = source.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+    # Include the parent folder: same-named files in different corpus
+    # folders (README.md everywhere) must not collide in the store.
+    parts = [p for p in source.replace("\\", "/").split("/") if p]
+    stem = parts[-1].rsplit(".", 1)[0] if parts else "chunk"
+    parent = parts[-2] if len(parts) >= 2 else ""
+    prefix = f"{parent}_{stem}" if parent else stem
     page_part = f"_p{page}" if page is not None else ""
-    return f"{stem}{page_part}_c{index:02d}"
+    return f"{prefix}{page_part}_c{index:02d}"
 
 
 def chunk_document(doc: Document, chunk_size: int = 1000, chunk_overlap: int = 200) -> list[Chunk]:

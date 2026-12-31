@@ -5,11 +5,11 @@ from agentic_rag.retrieval import RetrievedChunk, format_for_prompt, rrf_fuse
 
 
 def test_make_chunk_id_pdf_page():
-    assert make_chunk_id("docs/guide.pdf", 12, 3) == "guide_p12_c03"
+    assert make_chunk_id("docs/guide.pdf", 12, 3) == "docs_guide_p12_c03"
 
 
 def test_make_chunk_id_flat_text():
-    assert make_chunk_id("corpus/notes.md", None, 0) == "notes_c00"
+    assert make_chunk_id("corpus/notes.md", None, 0) == "corpus_notes_c00"
 
 
 def test_rrf_fuse_top_item_wins_both_lists():
@@ -28,9 +28,9 @@ def test_rrf_fuse_empty():
 
 def test_format_for_prompt_numbers_and_cites_sources():
     chunks = [
-        RetrievedChunk(id="notes_c00", text="alpha", source="corpus/notes.md", page=-1, score=0.02, via="vector"),
+        RetrievedChunk(id="corpus_notes_c00", text="alpha", source="corpus/notes.md", page=-1, score=0.02, via="vector"),
         RetrievedChunk(id="guide_p2_c01", text="beta", source="docs/guide.pdf", page=2, score=0.01, via="both"),
     ]
     out = format_for_prompt(chunks)
-    assert "[1] corpus/notes.md (chunk notes_c00):\nalpha" in out
+    assert "[1] corpus/notes.md (chunk corpus_notes_c00):\nalpha" in out
     assert "[2] docs/guide.pdf, p. 2 (chunk guide_p2_c01):\nbeta" in out

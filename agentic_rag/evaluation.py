@@ -148,26 +148,25 @@ class EvalJob:
 class EvalJobManager:
     """Runs at most one evaluation at a time, in a daemon thread."""
 
-    def __init__(self, settings: Settings, runner=None) -> None:  # type: ignore[no-untyped-def]
+    def __init__(self, settings: Settings, runner=None,
+                 lock: threading.Lock | None = None) -> None:  # type: ignore[no-untyped-def]
         self.settings = settings
         self.runner = runner or run_evaluation
-        self._lock = threading.Lock()
+        # Shared with ingestion jobs: corpus must not change mid-eval.
+        self.lock = lock or threading.Lock()
         self._jobs: dict[str, EvalJob] = {}
-        self._running_id: str | None = None
 
     def start(self, golden_path: Path, judge_model: str) -> EvalJob:
         """Start a job, or raise RuntimeError when one is already running."""
-        with self._lock:
-            if self._running_id is not None:
-                raise RuntimeError("an evaluation is already running")
-            job = EvalJob(
-                id=uuid.uuid4().hex[:12],
-                golden_file=golden_path.name,
-                judge_model=judge_model,
-                started_at=datetime.now(UTC).isoformat(),
-            )
-            self._jobs[job.id] = job
-            self._running_id = job.id
+        if not self.lock.acquire(blocking=False):
+            raise RuntimeError("an evaluation or ingestion is already running")
+        job = EvalJob(
+            id=uuid.uuid4().hex[:12],
+            golden_file=golden_path.name,
+            judge_model=judge_model,
+            started_at=datetime.now(UTC).isoformat(),
+        )
+        self._jobs[job.id] = job
         thread = threading.Thread(
             target=self._run, args=(job, golden_path), daemon=True
         )
@@ -203,6 +202,4 @@ class EvalJobManager:
             logger.warning(f"eval job {job.id} failed: {exc}")
         finally:
             job.finished_at = datetime.now(UTC).isoformat()
-            with self._lock:
-                if self._running_id == job.id:
-                    self._running_id = None
+            self.lock.release()

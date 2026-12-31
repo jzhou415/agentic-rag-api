@@ -27,8 +27,9 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, StrictStr, field_validator
 
@@ -37,10 +38,13 @@ from .config import Settings
 from .crew import build_crew
 from .evaluation import (
     DEFAULT_JUDGE_MODEL,
+    EVAL_DIR,
     EvalJobManager,
     list_golden_files,
     resolve_golden_file,
 )
+from .ingestion import SUPPORTED_SUFFIXES
+from .ingestion_service import IngestJobManager, check_files, folder_status
 from .middleware import AuthMiddleware, DemoPageMiddleware, RequestLoggingMiddleware
 from .ratelimit import RateLimiter
 from .retrieval import Retriever
@@ -123,11 +127,19 @@ class EvalRunRequest(BaseModel):
     judge_model: StrictStr | None = None
 
 
-def create_app(settings: Settings, eval_runner=None) -> FastAPI:  # type: ignore[no-untyped-def]
+class IngestCheckRequest(BaseModel):
+    """POST /ingest/check body: browser-computed SHA-256 per file."""
+
+    folder: StrictStr
+    files: list[dict]
+
+
+def create_app(settings: Settings, eval_runner=None,  # type: ignore[no-untyped-def]
+               ingest_runner=None) -> FastAPI:
     """Build the FastAPI app. The crew is built once, at startup.
 
-    `eval_runner` is injectable for tests; production uses the DeepEval
-    runner in agentic_rag.evaluation.
+    `eval_runner` / `ingest_runner` are injectable for tests; production
+    uses the DeepEval runner and the incremental folder sync.
     """
 
     @asynccontextmanager
@@ -222,7 +234,10 @@ def create_app(settings: Settings, eval_runner=None) -> FastAPI:  # type: ignore
     # job behind API-key auth (middleware), one at a time. The page at
     # GET /eval polls job status; reports save server-side.
 
-    eval_jobs = EvalJobManager(settings, runner=eval_runner)
+    import threading
+
+    job_lock = threading.Lock()
+    eval_jobs = EvalJobManager(settings, runner=eval_runner, lock=job_lock)
 
     @app.get("/eval/golden-files")
     def eval_golden_files() -> dict:
@@ -281,5 +296,158 @@ def create_app(settings: Settings, eval_runner=None) -> FastAPI:  # type: ignore
                 filename=job.report_path.rsplit("/", 1)[-1],
             )
         return JSONResponse(job.report)
+
+    # --- ingestion endpoints --------------------------------------------
+    # Browser folder upload -> saved under corpus/documents/<folder>/ ->
+    # incremental sync (only changed files re-embedded). Same auth and
+    # public-demo guard as evaluation; shares the one-job lock.
+
+    def _reload_corpus() -> None:
+        """Rebuild retriever/workflow in place after ingestion."""
+        try:
+            retriever = Retriever(settings)
+            app.state.retriever = retriever if retriever.count else None
+            if settings.workflow_mode == "crag":
+                app.state.workflow = build_workflow(
+                    settings, retriever=app.state.retriever
+                )
+            else:
+                app.state.crew = build_crew(settings, retriever=app.state.retriever)
+            log_event(logger, "corpus_reloaded", chunks=retriever.count)
+        except Exception as exc:  # noqa: BLE001 -- keep serving old corpus
+            logger.warning(f"corpus reload failed, keeping previous: {exc}")
+
+    ingest_jobs = IngestJobManager(
+        settings, lock=job_lock, runner=ingest_runner,
+        on_complete=_reload_corpus,
+    )
+
+    @app.get("/ingest/status")
+    def ingest_status(folder: str) -> dict:
+        if not folder or Path(folder).name != folder:
+            raise HTTPException(status_code=400, detail="invalid folder name")
+        return folder_status(settings, folder)
+
+    @app.post("/ingest/check")
+    def ingest_check(request: IngestCheckRequest) -> dict:
+        if not request.folder or Path(request.folder).name != request.folder:
+            raise HTTPException(status_code=400, detail="invalid folder name")
+        if len(request.files) > 500:
+            raise HTTPException(status_code=400, detail="too many files (max 500)")
+        return check_files(settings, request.folder, request.files)
+
+    @app.post("/ingest/run", status_code=202)
+    async def ingest_run(
+        files: list[UploadFile] = File(...),  # noqa: B008 -- FastAPI idiom
+        paths: list[str] = Form(...),  # noqa: B008
+        generate_golden: bool = Form(False),
+        golden_filename: str = Form(""),
+        golden_overwrite: bool = Form(False),
+        golden_count: int = Form(10),
+    ) -> dict:
+        if not settings.auth_enabled and not settings.eval_allow_public:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "ingestion is disabled in public demo mode "
+                    "(AUTH_ENABLED=0); enable API-key auth or set "
+                    "EVAL_ALLOW_PUBLIC=1"
+                ),
+            )
+        if len(files) != len(paths) or not files:
+            raise HTTPException(status_code=400, detail="files/paths mismatch")
+        if len(files) > 500:
+            raise HTTPException(status_code=400, detail="too many files (max 500)")
+
+        golden = None
+        if generate_golden:
+            name = Path(golden_filename.strip()).name
+            if not name:
+                raise HTTPException(
+                    status_code=400, detail="golden dataset filename is required"
+                )
+            if not name.endswith(".yaml"):
+                name += ".yaml"
+            output_path = EVAL_DIR / name
+            if output_path.exists() and not golden_overwrite:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"golden file already exists: {name} "
+                           "(check overwrite to replace it)",
+                )
+            if golden_count < 1 or golden_count > 100:
+                raise HTTPException(
+                    status_code=400, detail="golden count must be 1-100"
+                )
+            golden = {"output_path": output_path, "count": golden_count,
+                      "overwrite": golden_overwrite}
+
+        # Validate paths and save the upload under corpus/documents/.
+        corpus_root = Path(settings.corpus_dir)
+        folder_name = None
+        total_bytes = 0
+        saved: list[tuple[Path, bytes]] = []
+        for upload, rel in zip(files, paths, strict=True):
+            parts = [p for p in rel.replace("\\", "/").split("/")
+                     if p not in ("", ".", "..")]
+            if len(parts) < 2:
+                raise HTTPException(
+                    status_code=400, detail=f"invalid upload path: {rel}"
+                )
+            if folder_name is None:
+                folder_name = parts[0]
+            elif parts[0] != folder_name:
+                raise HTTPException(
+                    status_code=400, detail="all files must be in one folder"
+                )
+            if Path(parts[-1]).suffix.lower() not in SUPPORTED_SUFFIXES:
+                continue
+            data = await upload.read()
+            if len(data) > 10 * 1024 * 1024:
+                raise HTTPException(
+                    status_code=400, detail=f"file too large (max 10 MB): {rel}"
+                )
+            total_bytes += len(data)
+            if total_bytes > 50 * 1024 * 1024:
+                raise HTTPException(
+                    status_code=400, detail="upload too large (max 50 MB)"
+                )
+            # Corpus-root upload: strip the leading "documents" segment
+            # so files land in corpus/documents/, not nested inside it.
+            dest_parts = parts[1:] if parts[0] == corpus_root.name else parts
+            if len(dest_parts) < 1:
+                continue
+            saved.append((corpus_root.joinpath(*dest_parts), data))
+        if not saved:
+            raise HTTPException(
+                status_code=400,
+                detail="no supported files (.txt/.md/.pdf) in the folder",
+            )
+        for dest, data in saved:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+
+        # Choosing the corpus root itself ("documents") syncs its
+        # contents into corpus/documents/ directly. Saving under
+        # corpus/documents/documents/ would nest a duplicate copy
+        # inside the folder being uploaded (server and source are the
+        # same filesystem in local use), doubling the file count on
+        # the next pick.
+        if folder_name == corpus_root.name:
+            sync_dir = corpus_root
+        else:
+            sync_dir = corpus_root / folder_name
+        try:
+            job = ingest_jobs.start(sync_dir, golden)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"job_id": job.id, "status": job.status, "folder": folder_name}
+
+    @app.get("/ingest/jobs/{job_id}")
+    def ingest_job_status(job_id: str) -> dict:
+        job = ingest_jobs.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="unknown ingest job")
+        return job.public_dict()
 
     return app

@@ -186,8 +186,8 @@
     </div>
 
     <div class="group-label">Knowledge base</div>
-    <button class="btn" disabled>＋ Add company document
-      <span class="soon">endpoint planned</span></button>
+    <button class="btn" id="addDocBtn">＋ Add company document
+      <span class="soon">opens /ingest</span></button>
     <button class="btn" id="runEvalBtn">▦ Run evaluation
       <span class="soon">opens /eval</span></button>
     <div class="corpus"><b>Harborline IT Handbook</b> · 15 chapters ·
@@ -463,6 +463,10 @@
     // instead of opening a new one each time.
     var evalTab = window.open('/eval', 'agentic-rag-eval');
     if(evalTab) evalTab.focus();
+  });
+  $('addDocBtn').addEventListener('click', function(){
+    var ingestTab = window.open('/ingest', 'agentic-rag-ingest');
+    if(ingestTab) ingestTab.focus();
   });
 
   $('submitBtn').addEventListener('click', function(){

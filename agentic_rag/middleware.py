@@ -38,12 +38,13 @@ logger = get_logger(__name__)
 # Public paths — never gated by auth: the health check, the demo and
 # evaluation pages, and FastAPI's own OpenAPI docs. The /eval/* API
 # routes are NOT public: starting an evaluation spends LLM quota.
-_PUBLIC_PATHS = {"/health", "/", "/demo", "/eval", "/docs", "/redoc", "/openapi.json"}
+_PUBLIC_PATHS = {"/health", "/", "/demo", "/eval", "/ingest", "/docs", "/redoc", "/openapi.json"}
 
 # Authenticated but exempt from the per-key rate limit: the evaluation
 # page polls job status every few seconds, which would otherwise drain
 # the same token bucket /predict uses.
-_RATE_LIMIT_EXEMPT_PREFIXES = ("/eval/jobs/", "/eval/golden-files")
+_RATE_LIMIT_EXEMPT_PREFIXES = ("/eval/jobs/", "/eval/golden-files",
+                               "/ingest/jobs/", "/ingest/status", "/ingest/check")
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
@@ -85,8 +86,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         api_key = extract_api_key(request.headers)
         if not verify_api_key(api_key, self.valid_keys):
             return JSONResponse({"error": "unauthorized: missing or invalid X-API-Key"}, status_code=401)
-        if request.method == "GET" and request.url.path.startswith(
-            _RATE_LIMIT_EXEMPT_PREFIXES
+        if request.url.path.startswith(_RATE_LIMIT_EXEMPT_PREFIXES) and (
+            request.method == "GET" or request.url.path == "/ingest/check"
         ):
             return await call_next(request)
         if not self.limiter.allow(api_key):
@@ -98,7 +99,7 @@ class DemoPageMiddleware(BaseHTTPMiddleware):
     """Serve ui/index.html on GET / and /demo, ui/eval.html on GET /eval."""
 
     _PAGES: ClassVar[dict[str, str]] = {
-        "/": "index.html", "/demo": "index.html", "/eval": "eval.html"
+        "/": "index.html", "/demo": "index.html", "/eval": "eval.html", "/ingest": "ingest.html"
     }
 
     def __init__(self, app) -> None:  # type: ignore[no-untyped-def]
