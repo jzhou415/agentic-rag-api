@@ -19,8 +19,12 @@ RUN pip install -r requirements.txt
 
 COPY agentic_rag ./agentic_rag
 COPY server.py client.py ingest.py entrypoint.sh ./
-COPY corpus ./corpus
+COPY eval ./eval
 COPY ui ./ui
+# No corpus in the image: corpus/documents is git-ignored (local data).
+# Create the empty dir so ingestion uploads and entrypoint have a target;
+# the Space starts web-only until documents are uploaded via /ingest.
+RUN mkdir -p corpus/documents data
 
 # NOTE: no VOLUME directive on purpose. An anonymous volume is created
 # owned by root, and this image runs as non-root `appuser` — Chroma would
