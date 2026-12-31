@@ -37,7 +37,7 @@ crew now searches the user's own documents first and the web second.
 | **Security** | `X-API-Key` auth in Starlette middleware (`agentic_rag/middleware.py`, pure check in `auth.py`), per-key token-bucket rate limiting (`ratelimit.py`), secrets only from env, non-root Docker user, fail-closed when no key is configured |
 | **Guardrails** | Input screen — empty/oversized queries, prompt-injection patterns, accidental PII (`guardrails.screen_input`); output check — empty/sourceless answers flagged (`guardrails.check_output`). Warn-only by default (`GUARDRAILS_ENFORCE=1` to block) |
 | **Observability** | One JSON log line per request (method, path, status, latency, request id), structured guardrail events, optional OpenTelemetry export (`OTEL_ENABLED=1` + `[otel]` extras) |
-| **Evaluation** | Golden set (`eval/golden.yaml`, 8 questions as checkable facts) + LLM-as-judge (faithfulness + relevance, `eval/judge.py`) + runner that writes a JSON report and exits non-zero below the pass threshold (`eval/run_eval.py`). CI runs it as a gate when secrets exist |
+| **Evaluation** | Golden set (`eval/golden_generated.yaml`, DeepEval-generated from the corpus) + LLM-as-judge (faithfulness + relevance, `eval/judge.py`) + runner that writes a JSON report and exits non-zero below the pass threshold (`eval/run_eval.py`). CI runs it as a gate when secrets exist |
 | **Deployment** | `Dockerfile` (slim Python, healthcheck on `/health`), `docker-compose.yml`, GitHub Actions CI (lint → unit tests → docker build → eval gate) |
 
 ## Quickstart
@@ -59,7 +59,7 @@ Health (unauthenticated, for load balancers): `GET /health`.
 ## Demo on Hugging Face
 
 The repo is Space-ready: the frontmatter above declares the Docker SDK on
-port 7860, and the entrypoint indexes the sample corpus on first boot, so a
+port 7860, and the entrypoint indexes `corpus/documents` on first boot if present, so a
 fresh Space answers corpus questions out of the box. Opening the Space URL
 shows the demo page (`ui/index.html`, served at `GET /`); the API is at
 `POST /predict` on the same URL.
@@ -103,7 +103,7 @@ Notes:
 Pipeline — same stack shape as the RagBenchmarkPlatform:
 
 ```
-corpus/*.md|*.txt|*.pdf
+corpus/documents/**/*.md|*.txt|*.pdf
   -> ingestion.py      (load; one Document per file, per PDF page)
   -> chunking.py       (LangChain RecursiveCharacterTextSplitter, 1000/200)
   -> embeddings.py     (OpenAI text-embedding-3-small)
@@ -115,19 +115,15 @@ corpus/*.md|*.txt|*.pdf
 Index documents with:
 
 ```bash
-python ingest.py --docs ./corpus            # index the sample corpus
+python ingest.py                            # sync corpus/documents (incremental)
 python ingest.py --docs ./my-docs --reset   # rebuild from scratch
 ```
 
 The server loads the index at startup; with an empty or missing corpus it
-logs a warning and runs web-only, exactly like the demo. The sample corpus
-(`corpus/project-overview.md`, `corpus/deployment-notes.md`) describes this
-project itself, so the pipeline is runnable out of the box. Score
-corpus-grounded answers with the separate golden set:
-
-```bash
-python -m eval.run_eval --golden eval/golden_corpus.yaml --api-key $API_KEY
-```
+logs a warning and runs web-only. Add documents through the ingestion page
+(`GET /ingest`, folder upload with content-hash sync) or by placing files
+under `corpus/documents/` and running `python ingest.py`. The corpus
+itself is git-ignored — a fresh clone starts web-only.
 
 Chroma persists under `data/` (git-ignored, compose-mounted as a volume).
 
@@ -245,10 +241,9 @@ agentic_rag/
   vectorstore.py             persistent local Chroma collection
   retrieval.py               hybrid vector + BM25, RRF fusion
   tools.py                   search_corpus CrewAI tool
-corpus/                      sample corpus (project docs)
+corpus/documents/            your corpus (git-ignored)
 eval/
-  golden.yaml                golden questions as checkable facts (web)
-  golden_corpus.yaml         golden questions answered from the corpus
+  golden_generated.yaml      DeepEval-generated golden questions
   judge.py                   LLM-as-judge (faithfulness, relevance)
   run_eval.py                runner + JSON report
 tests/                       unit tests (no network, no keys)
@@ -265,5 +260,5 @@ Dockerfile / docker-compose.yml / .github/workflows/ci.yml
   the server runs requires a restart to pick up new chunks.
 - The output grounding check is a smoke check (citation/URL presence), not a
   faithfulness verdict — that is what the eval harness measures.
-- The golden set is small (8 web + 3 corpus questions) and web-dependent;
+- The golden set is small (10 generated corpus questions);
   grow it with stable, non-time-sensitive facts as the service evolves.

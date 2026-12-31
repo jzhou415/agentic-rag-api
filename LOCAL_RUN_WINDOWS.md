@@ -49,15 +49,16 @@ Fill in:
 | `TAVILY_API_KEY` | your Tavily key | tavily.com (free tier exists) |
 | `OPENAI_API_KEY` | your OpenAI key | platform.openai.com/api-keys |
 
-## 4. Index the sample corpus
+## 4. Index your documents
 
 ```powershell
 python ingest.py
 ```
 
-Expect: `2 files -> 2 documents -> N chunks`, then a total in the
-collection. The index lives in `data/` (git-ignored). Rebuild any time with
-`python ingest.py --reset`.
+This syncs `corpus\documents` incrementally: unchanged files are skipped
+(content-hash check), changed files re-indexed. Or use the ingestion page
+at http://127.0.0.1:8000/ingest to upload a folder. The index lives in
+`data/` (git-ignored). Rebuild any time with `python ingest.py --reset`.
 
 ## 5. Start the server
 
@@ -75,12 +76,12 @@ Leave this window running. Open a second PowerShell window for the tests below.
 
 ```powershell
 $env:API_KEY = "<the key from your .env>"
-python client.py --query "What are the five production modules of this service?"
+python client.py --query "How do I connect to the company VPN from home?"
 python client.py --query "What is Qwen3?"
 ```
 
-- The first question is answered from the sample corpus (check the
-  citations). The second goes to the web. First run can take 1–3 minutes
+- The first question is answered from your corpus if it covers it (check
+  the citations). The second goes to the web. First run can take 1–3 minutes
   while the two agents work; later ones are similar — this is a research
   crew, not a single LLM call.
 - `401` means the client key doesn't match the server's `API_KEY`.
@@ -90,7 +91,6 @@ python client.py --query "What is Qwen3?"
 
 ```powershell
 python -m eval.run_eval --api-key $env:API_KEY
-python -m eval.run_eval --golden eval/golden_corpus.yaml --api-key $env:API_KEY
 ```
 
 Reports land in `eval/results/<timestamp>.json`. Exit code is non-zero when
@@ -107,7 +107,7 @@ server:
 WORKFLOW_MODE=crag
 ```
 
-Then ask the question that started this design — the sample corpus has
+Then ask the question that started this design — the corpus has
 nothing about China, so the graph should grade the KB evidence WEAK,
 fall back to Tavily, and answer from the web:
 

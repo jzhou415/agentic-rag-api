@@ -93,7 +93,7 @@ def build_direct_ask():  # type: ignore[no-untyped-def]
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate the Agentic RAG API")
-    parser.add_argument("--golden", default=str(Path(__file__).parent / "golden.yaml"))
+    parser.add_argument("--golden", default=str(Path(__file__).parent / "golden_generated.yaml"))
     parser.add_argument("--url", default="http://localhost:8000/predict")
     parser.add_argument("--api-key", default=os.environ.get("API_KEY", ""))
     parser.add_argument("--direct", action="store_true", help="run the crew in-process")

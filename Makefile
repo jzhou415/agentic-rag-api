@@ -4,7 +4,7 @@ run:
 	python server.py
 
 ingest:
-	python ingest.py --docs ./corpus
+	python ingest.py
 
 test:
 	python -m pytest -q

@@ -20,7 +20,7 @@ KEY = {"X-API-Key": "test-key"}
 
 def _fake_report():
     return {
-        "golden_file": "golden-dataset.yaml",
+        "golden_file": "golden_generated.yaml",
         "judge_model": "gpt-6-luna",
         "workflow_model": "gpt-6-luna",
         "summary": {
@@ -56,15 +56,15 @@ def _wait_done(client, job_id, timeout=5.0):
 
 
 def test_resolve_golden_file_rejects_paths():
-    for bad in ("../.env", "eval/golden-dataset.yaml", "/etc/passwd.yaml",
+    for bad in ("../.env", "eval/golden_generated.yaml", "/etc/passwd.yaml",
                 "..\\golden.yaml", "golden.txt", ""):
         with pytest.raises((ValueError, FileNotFoundError)):
             resolve_golden_file(bad)
 
 
 def test_resolve_golden_file_accepts_bare_name():
-    path = resolve_golden_file("golden-dataset.yaml")
-    assert path.name == "golden-dataset.yaml"
+    path = resolve_golden_file("golden_generated.yaml")
+    assert path.name == "golden_generated.yaml"
     assert path.is_file()
 
 
@@ -87,16 +87,14 @@ def test_golden_files_listed_with_counts():
     resp = client.get("/eval/golden-files", headers=KEY)
     assert resp.status_code == 200
     files = {f["name"]: f for f in resp.json()["files"]}
-    assert files["golden-dataset.yaml"]["question_count"] == 20
-    # expected_facts-schema files are shown with their validation error.
-    assert files["golden.yaml"]["error"]
+    assert files["golden_generated.yaml"]["question_count"] == 10
 
 
 def test_eval_endpoints_require_auth():
     client = _client(runner=lambda *a: (_fake_report(), Path("x.json")))
     assert client.get("/eval/golden-files").status_code == 401
     assert client.post("/eval/run",
-                       json={"golden_file": "golden-dataset.yaml"}
+                       json={"golden_file": "golden_generated.yaml"}
                        ).status_code == 401
 
 
@@ -111,7 +109,7 @@ def test_run_job_lifecycle_and_report(tmp_path):
 
     client = _client(runner)
     resp = client.post("/eval/run",
-                       json={"golden_file": "golden-dataset.yaml"}, headers=KEY)
+                       json={"golden_file": "golden_generated.yaml"}, headers=KEY)
     assert resp.status_code == 202
     job_id = resp.json()["job_id"]
 
@@ -122,7 +120,7 @@ def test_run_job_lifecycle_and_report(tmp_path):
 
     report = client.get(f"/eval/jobs/{job_id}/report", headers=KEY)
     assert report.status_code == 200
-    assert report.json()["golden_file"] == "golden-dataset.yaml"
+    assert report.json()["golden_file"] == "golden_generated.yaml"
 
     download = client.get(f"/eval/jobs/{job_id}/report?download=true",
                           headers=KEY)
@@ -139,10 +137,10 @@ def test_second_run_while_running_conflicts():
 
     client = _client(runner)
     first = client.post("/eval/run",
-                        json={"golden_file": "golden-dataset.yaml"}, headers=KEY)
+                        json={"golden_file": "golden_generated.yaml"}, headers=KEY)
     assert first.status_code == 202
     second = client.post("/eval/run",
-                         json={"golden_file": "golden-dataset.yaml"}, headers=KEY)
+                         json={"golden_file": "golden_generated.yaml"}, headers=KEY)
     assert second.status_code == 409
     release.set()
     _wait_done(client, first.json()["job_id"])
@@ -154,7 +152,7 @@ def test_failed_job_records_error():
 
     client = _client(runner)
     resp = client.post("/eval/run",
-                       json={"golden_file": "golden-dataset.yaml"}, headers=KEY)
+                       json={"golden_file": "golden_generated.yaml"}, headers=KEY)
     body = _wait_done(client, resp.json()["job_id"])
     assert body["status"] == "failed"
     assert "corpus is empty" in body["error"]
@@ -171,7 +169,7 @@ def test_run_rejects_traversal_and_unknown_file():
 def test_run_refused_in_public_demo_mode():
     client = _client(runner=lambda *a: (_fake_report(), Path("x.json")),
                      auth_enabled=False)
-    resp = client.post("/eval/run", json={"golden_file": "golden-dataset.yaml"})
+    resp = client.post("/eval/run", json={"golden_file": "golden_generated.yaml"})
     assert resp.status_code == 403
 
 
