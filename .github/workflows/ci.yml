@@ -53,3 +53,29 @@ jobs:
             exit 0
           fi
           python -m eval.run_eval --direct --min-pass-rate 0.7
+
+  # Deploy: mirror main to the Hugging Face Space on every push, after
+  # tests pass. Requires a repo secret HF_TOKEN (Hugging Face write
+  # token). Same secrets-in-`if` limitation as the eval job: the gate
+  # lives inside the step, which exits 0 with a skip message when the
+  # token is not set. Force-push because the Space repo's history is a
+  # mirror of this one, never edited directly.
+  deploy-hf:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN secret not set; skipping Space deploy."
+            exit 0
+          fi
+          git push --force \
+            "https://jzhou415:${HF_TOKEN}@huggingface.co/spaces/jzhou415/agentic-rag-api" \
+            HEAD:main
