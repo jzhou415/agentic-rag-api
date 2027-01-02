@@ -166,11 +166,13 @@ def test_run_rejects_traversal_and_unknown_file():
                        headers=KEY).status_code == 404
 
 
-def test_run_refused_in_public_demo_mode():
+def test_run_allowed_in_public_demo_mode():
+    # Query and evaluation are public in demo mode; only ingestion
+    # forces an API key.
     client = _client(runner=lambda *a: (_fake_report(), Path("x.json")),
                      auth_enabled=False)
     resp = client.post("/eval/run", json={"golden_file": "golden_generated.yaml"})
-    assert resp.status_code == 403
+    assert resp.status_code == 202
 
 
 def test_eval_page_served():

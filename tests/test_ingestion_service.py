@@ -137,16 +137,22 @@ def test_upload_saves_files_and_runs_job(tmp_path):
     assert body["report"]["files_added"] == 2
 
 
-def test_upload_requires_auth_and_refused_in_public_mode(tmp_path):
+def test_upload_always_requires_api_key(tmp_path):
     runner = lambda *a: ({}, None)
     client = _client(tmp_path, runner)
     files = [("files", ("a.md", b"x", "text/markdown"))]
     assert client.post("/ingest/run", files=files,
                        data={"paths": ["f/a.md"]}).status_code == 401
 
+    # Public demo mode: query/eval are open, ingestion still forces a key.
     public = _client(tmp_path, runner, auth_enabled=False)
     assert public.post("/ingest/run", files=files,
-                       data={"paths": ["f/a.md"]}).status_code == 403
+                       data={"paths": ["f/a.md"]}).status_code == 401
+    assert public.post("/ingest/check",
+                       json={"folder": "f", "files": []}).status_code == 401
+    resp = public.post("/ingest/run", files=files,
+                       data={"paths": ["f/a.md"]}, headers=KEY)
+    assert resp.status_code == 202
 
 
 def test_golden_exists_without_overwrite_conflicts(tmp_path, monkeypatch):

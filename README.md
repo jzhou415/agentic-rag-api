@@ -43,7 +43,7 @@ answers — all behind the same API.
 | **Workflow** | LangGraph CRAG graph (`agentic_rag/workflow.py`): route → hybrid retrieve → set-level LLM evidence grading (GOOD/WEAK, with relied-on source markers) → web fallback → rewrite/retry → abstain. Every response carries a `meta` block with per-node measured timings, verdicts, and named sources |
 | **Retrieval** | Chroma cosine + BM25, RRF-fused (k=60, top-5); 1000/200 chunking; `text-embedding-3-small`; optional relevance-gate floors on raw similarity/BM25 (off by default, calibrate before enabling) |
 | **Ingestion** | Folder upload page (`GET /ingest`) and CLI (`ingest.py`) sharing one incremental sync: SHA-256 content-hash per file — unchanged files skipped, changed files re-indexed, removed files pruned. No reset needed. Optional DeepEval golden-set generation after ingestion |
-| **Security** | `X-API-Key` auth in Starlette middleware, per-key token-bucket rate limiting (per-IP in public-demo mode), secrets only from env, non-root Docker user, fail-closed when no key is configured. Eval/ingest jobs refuse to run in public-demo mode unless explicitly allowed |
+| **Security** | `X-API-Key` auth in Starlette middleware, per-key token-bucket rate limiting (per-IP in public-demo mode), secrets only from env, non-root Docker user, fail-closed when no key is configured. In public-demo mode query and evaluation are open, but the ingestion API always requires a valid key |
 | **Guardrails** | Input screen — empty/oversized queries, prompt-injection patterns, accidental PII; output check — empty/sourceless answers flagged. Warn-only by default (`GUARDRAILS_ENFORCE=1` to block) |
 | **Observability** | One JSON log line per request (method, path, status, latency, request id), structured per-node workflow events in every response, optional OpenTelemetry export (`OTEL_ENABLED=1` + `[otel]` extras) |
 | **Evaluation** | Evaluation page (`GET /eval`) and CLI: pick a golden set from `eval/`, run it against the workflow as a background job, get a DeepEval report (answer relevancy, contextual relevancy, correctness, faithfulness) saved server-side with JSON download. Legacy fact-check runner (`eval/run_eval.py`) kept for crew-vs-CRAG A/B; CI runs it as a gate when secrets exist |
@@ -148,9 +148,9 @@ dropdown (files in `eval/`, with question counts; invalid files are
 shown with their validation error), and start. The run executes as a
 background job — one at a time, shared with ingestion — and the report
 renders in the page with per-question scores and a JSON download.
-Reports are saved server-side under `eval/results/`. In public-demo mode
-(`AUTH_ENABLED=0`) evaluation is refused unless `EVAL_ALLOW_PUBLIC=1`,
-because a run spends LLM quota.
+Reports are saved server-side under `eval/results/`. Evaluation is open
+in public-demo mode (`AUTH_ENABLED=0`) — note a run spends LLM quota,
+bounded by the per-IP rate limit and one job at a time.
 
 **CLI:** the same DeepEval scoring without the server:
 
@@ -210,8 +210,9 @@ Then set these in the Space → Settings → Variables and secrets:
 |---|---|
 | `OPENAI_API_KEY` | Model + embeddings (required) |
 | `TAVILY_API_KEY` | Web search fallback (required for web questions) |
-| `AUTH_ENABLED` = `0` | Public demo mode: no API key required, rate-limited per IP |
-| `RATE_LIMIT_PER_MINUTE` | Optional; default 30 |
+| `AUTH_ENABLED` = `0` | Public demo mode: query/eval open, rate-limited per IP |
+| `API_KEY` | Still set it: ingestion always requires this key, even in public mode |
+| `RATE_LIMIT_PER_MINUTE` | Optional; default 30, use 10 for a public Space |
 
 Notes:
 
@@ -242,7 +243,6 @@ All settings come from the environment (`.env` locally); see
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1000` / `200` | Chunking |
 | `RETRIEVAL_TOP_K` | `5` | Chunks passed to grading/generation |
 | `RETRIEVAL_MIN_SIMILARITY` / `RETRIEVAL_MIN_BM25` | `0` (off) | Relevance-gate floors; calibrate first |
-| `EVAL_ALLOW_PUBLIC` | `0` | Allow eval/ingest jobs in public-demo mode |
 | `GUARDRAILS_ENFORCE` | `0` | `1` blocks bad inputs instead of warning |
 
 Local-model path: set `USE_OLLAMA=1` (and `OLLAMA_MODEL=ollama/qwen3`)

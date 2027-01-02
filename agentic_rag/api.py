@@ -248,15 +248,6 @@ def create_app(settings: Settings, eval_runner=None,  # type: ignore[no-untyped-
 
     @app.post("/eval/run", status_code=202)
     def eval_run(request: EvalRunRequest) -> dict:
-        if not settings.auth_enabled and not settings.eval_allow_public:
-            raise HTTPException(
-                status_code=403,
-                detail=(
-                    "evaluation is disabled in public demo mode "
-                    "(AUTH_ENABLED=0); enable API-key auth or set "
-                    "EVAL_ALLOW_PUBLIC=1"
-                ),
-            )
         try:
             golden_path = resolve_golden_file(request.golden_file)
         except ValueError as exc:
@@ -345,15 +336,6 @@ def create_app(settings: Settings, eval_runner=None,  # type: ignore[no-untyped-
         golden_overwrite: bool = Form(False),
         golden_count: int = Form(10),
     ) -> dict:
-        if not settings.auth_enabled and not settings.eval_allow_public:
-            raise HTTPException(
-                status_code=403,
-                detail=(
-                    "ingestion is disabled in public demo mode "
-                    "(AUTH_ENABLED=0); enable API-key auth or set "
-                    "EVAL_ALLOW_PUBLIC=1"
-                ),
-            )
         if len(files) != len(paths) or not files:
             raise HTTPException(status_code=400, detail="files/paths mismatch")
         if len(files) > 500:

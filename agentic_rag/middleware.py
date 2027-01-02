@@ -10,7 +10,8 @@ BaseHTTPMiddleware subclasses, added in server.py with app.add_middleware
 - `AuthMiddleware`: enforces `X-API-Key` auth + per-key rate limiting on
   every path except the public ones. 401 for a bad/missing key, 429 when
   the key is over its rate limit. When AUTH_ENABLED=0 (public demo mode)
-  auth is skipped and rate limiting is keyed by client IP instead. Auth
+  auth is skipped and rate limiting is keyed by client IP instead —
+  except the ingestion API, which always requires a valid key. Auth
   lives here, not in the agent code — the crew never sees credentials.
 - `DemoPageMiddleware`: serves the demo web page (ui/index.html) on
   GET / and GET /demo, so the API doubles as its own demo UI. If the file
@@ -39,6 +40,13 @@ logger = get_logger(__name__)
 # evaluation pages, and FastAPI's own OpenAPI docs. The /eval/* API
 # routes are NOT public: starting an evaluation spends LLM quota.
 _PUBLIC_PATHS = {"/health", "/", "/demo", "/eval", "/ingest", "/docs", "/redoc", "/openapi.json"}
+
+# Ingestion API routes: always require a valid API key, even in public
+# demo mode (AUTH_ENABLED=0). Query and evaluation are public there;
+# adding documents is not — it writes to the corpus and spends
+# embedding quota. The /ingest page itself stays public.
+_KEY_REQUIRED_PREFIXES = ("/ingest/run", "/ingest/check",
+                          "/ingest/status", "/ingest/jobs/")
 
 # Authenticated but exempt from the per-key rate limit: the evaluation
 # page polls job status every few seconds, which would otherwise drain
@@ -76,9 +84,16 @@ class AuthMiddleware(BaseHTTPMiddleware):
         if request.url.path in _PUBLIC_PATHS:
             return await call_next(request)
 
-        if not self.auth_enabled:
+        if not self.auth_enabled and not request.url.path.startswith(
+            _KEY_REQUIRED_PREFIXES
+        ):
             # Public demo mode: no key required; rate-limit per client IP.
+            # Ingestion routes fall through to key verification below.
             client = request.client.host if request.client else "anonymous"
+            if request.url.path.startswith(_RATE_LIMIT_EXEMPT_PREFIXES) and (
+                request.method == "GET" or request.url.path == "/ingest/check"
+            ):
+                return await call_next(request)
             if not self.limiter.allow(f"ip:{client}"):
                 return JSONResponse({"error": "rate limit exceeded"}, status_code=429)
             return await call_next(request)

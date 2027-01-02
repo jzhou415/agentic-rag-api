@@ -84,11 +84,6 @@ class Settings:
     # grade WEAK. 1 = two attempts total.
     workflow_max_retries: int = 1
 
-    # Evaluation endpoint (POST /eval/run). A run spends real LLM quota
-    # (workflow + judge calls per question), so it requires API-key auth:
-    # in public demo mode (AUTH_ENABLED=0) it is refused unless
-    # EVAL_ALLOW_PUBLIC=1 explicitly opts in.
-    eval_allow_public: bool = False
     golden_force_overwrite: bool = False
 
     @classmethod
@@ -127,10 +122,8 @@ class Settings:
                 os.environ.get("RETRIEVAL_MIN_SIMILARITY", "0.0")
             ),
             retrieval_min_bm25=float(os.environ.get("RETRIEVAL_MIN_BM25", "0.0")),
-            workflow_mode=os.environ.get("WORKFLOW_MODE", "crew").strip().lower(),
+            workflow_mode=os.environ.get("WORKFLOW_MODE", "crag").strip().lower(),
             workflow_max_retries=int(os.environ.get("WORKFLOW_MAX_RETRIES", "1")),
-            eval_allow_public=os.environ.get("EVAL_ALLOW_PUBLIC", "").lower()
-            in ("1", "true", "yes"),
             golden_force_overwrite=os.environ.get("GOLDEN_FORCE_OVERWRITE", "").lower()
                         in ("1", "true", "yes"),
         )
